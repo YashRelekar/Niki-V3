@@ -82,15 +82,17 @@ export const ImageSelectionView: React.FC<ImageSelectionViewProps> = ({
   onCancel,
   deviceIdiom = 'pad',
 }) => {
-  const [selectedIndex, setSelectedIndex] = useState<number>(0);
+  // Nothing is preselected: Print stays disabled until the guest taps a photo.
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [loadingNext, setLoadingNext] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const isPad = deviceIdiom === 'pad';
 
-  // One state: the highlighted photo IS the selected photo. Scroll, slider
-  // and tap all set it, so whatever is highlighted is what gets printed.
+  // One state: the highlighted photo IS the selected photo. A tap makes the
+  // first selection; after that, scroll and slider move it too, so whatever is
+  // highlighted is what gets printed.
   const indexForProgress = (progress: number) =>
     Math.min(
       photoURLs.length - 1,
@@ -99,7 +101,7 @@ export const ImageSelectionView: React.FC<ImageSelectionViewProps> = ({
 
   const handleSliderChange = (progress: number) => {
     setScrollProgress(progress);
-    setSelectedIndex(indexForProgress(progress));
+    if (selectedIndex !== null) setSelectedIndex(indexForProgress(progress));
     if (scrollContainerRef.current) {
       const container = scrollContainerRef.current;
       const maxScroll = container.scrollWidth - container.clientWidth;
@@ -116,12 +118,13 @@ export const ImageSelectionView: React.FC<ImageSelectionViewProps> = ({
       if (maxScroll > 0) {
         const progress = container.scrollLeft / maxScroll;
         setScrollProgress(progress);
-        setSelectedIndex(indexForProgress(progress));
+        if (selectedIndex !== null) setSelectedIndex(indexForProgress(progress));
       }
     }
   };
 
   const handleSelect = () => {
+    if (selectedIndex === null) return;
     setLoadingNext(true);
     onSelectPhotoAtIndex(selectedIndex);
   };
@@ -225,7 +228,11 @@ export const ImageSelectionView: React.FC<ImageSelectionViewProps> = ({
       {/* Bottom Action Bar — thumb-reachable primary CTA */}
       <div className="w-full flex items-center justify-between gap-4 pt-1 k-enter k-d3">
         <div className="text-lg text-teal-100 font-medium min-w-0">
-          Selected: <strong className="text-white">Photo #{selectedIndex + 1}</strong> of {photoURLs.length}
+          {selectedIndex === null ? (
+            'No photo selected'
+          ) : (
+            <>Selected: <strong className="text-white">Photo #{selectedIndex + 1}</strong> of {photoURLs.length}</>
+          )}
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
@@ -241,11 +248,15 @@ export const ImageSelectionView: React.FC<ImageSelectionViewProps> = ({
 
           <button
             onClick={handleSelect}
-            disabled={photoURLs.length === 0 || loadingNext}
+            disabled={photoURLs.length === 0 || loadingNext || selectedIndex === null}
             className="k-btn-primary k-btn-on-canvas"
           >
             <Printer className="w-6 h-6 text-brand" aria-hidden="true" />
-            <span>Print Photo #<span className="tabular-nums">{selectedIndex + 1}</span></span>
+            {selectedIndex === null ? (
+              <span>Print photo</span>
+            ) : (
+              <span>Print Photo #<span className="tabular-nums">{selectedIndex + 1}</span></span>
+            )}
           </button>
         </div>
       </div>
