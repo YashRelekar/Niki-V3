@@ -67,20 +67,18 @@ export const AirplaneSlider: React.FC<AirplaneSliderProps> = ({
           style={{ width: `${pct}%` }}
         />
 
-        {/* Airplane Thumb */}
+        {/* Airplane Thumb — icon only, no circular surround */}
         <div
           className="absolute -translate-x-1/2 flex items-center justify-center"
           style={{ left: `${pct}%` }}
         >
           <div
-            className={`w-12 h-12 rounded-full flex items-center justify-center transition-[transform,background-color,box-shadow] duration-150 ${
-              isDragging
-                ? 'scale-125 bg-brand-dark shadow-xl shadow-black/50 ring-2 ring-white'
-                : 'hover:scale-110 bg-brand shadow-lg border-2 border-white active:scale-105'
+            className={`w-12 h-12 flex items-center justify-center transition-transform duration-150 ${
+              isDragging ? 'scale-125' : 'hover:scale-110 active:scale-105'
             }`}
           >
             <Plane
-              className="w-8 h-8 text-white drop-shadow"
+              className="w-9 h-9 text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
               style={{ transform: 'rotate(45deg)' }}
             />
           </div>
