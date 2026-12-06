@@ -329,15 +329,10 @@ export const CameraView: React.FC<CameraViewProps> = ({
             <canvas ref={simCanvasRef} className="w-full h-full object-cover" aria-label="Simulated camera preview" />
           )}
 
-          {cameraError && !hasPermission ? (
+          {cameraError && !hasPermission && (
             <div className="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-brand-deep border border-teal-800/80 text-teal-100 text-[10px] sm:text-xs font-semibold flex items-center gap-1.5 shadow-lg">
               <CameraOff className="w-3.5 h-3.5 text-amber-300" />
               <span>Simulated viewfinder</span>
-            </div>
-          ) : (
-            <div className="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-ground-deep text-white text-[10px] sm:text-xs font-bold flex items-center gap-1.5 shadow-lg">
-              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-              <span>LIVE</span>
             </div>
           )}
 
@@ -378,17 +373,8 @@ export const CameraView: React.FC<CameraViewProps> = ({
           )}
         </div>
 
-        {/* Control row: Back - central shutter */}
+        {/* Control row: central shutter */}
         <div className="flex items-center gap-12 sm:gap-16 k-enter k-d2">
-          <button
-            onClick={handleCancel}
-            disabled={isAnimating}
-            className="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-brand-deep border border-teal-800/80 text-teal-100 text-xs sm:text-sm font-semibold hover:bg-brand-dark active:scale-[0.97] transition shadow-lg disabled:opacity-50"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back</span>
-          </button>
-
           <button
             onClick={triggerCountdownAndCapture}
             disabled={isAnimating || capturedPhotos.length >= MAX_PHOTOS}
@@ -397,13 +383,11 @@ export const CameraView: React.FC<CameraViewProps> = ({
           >
             <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-white transition-transform group-hover:scale-90 group-active:scale-75 shadow" />
           </button>
-
-          <div className="w-[76px]" aria-hidden="true" />
         </div>
       </div>
 
       {/* Right: shot-tray card */}
-      <div className="w-full max-w-[300px] rounded-3xl bg-white/95 p-5 shadow-2xl flex flex-col gap-4 k-enter k-d2">
+      <div className="w-full max-w-[300px] lg:max-w-[340px] lg:self-stretch rounded-3xl bg-white/95 p-5 shadow-2xl flex flex-col justify-between gap-4 k-enter k-d2">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-extrabold text-brand-deep">Smile!</h1>
           <span className="font-mono-tabular rounded-xl bg-brand/10 px-3 py-1.5 text-sm font-extrabold text-brand tabular-nums">
