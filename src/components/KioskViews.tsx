@@ -265,11 +265,30 @@ export const PrintingView: React.FC<
     onPaperJam?: () => void;
     /** Open directly on the finished screen (PRINT_SUCCESS state), skipping the print animation. */
     startFinished?: boolean;
+    /** Deletes the session photos once printing finishes; the privacy line shows after it resolves. */
+    onPrinted?: () => Promise<void>;
   }
-> = ({ deviceIdiom = 'pad', chosenPhoto, onDone, onPaperJam, startFinished = false }) => {
+> = ({ deviceIdiom = 'pad', chosenPhoto, onDone, onPaperJam, startFinished = false, onPrinted }) => {
   const [progress, setProgress] = useState(startFinished ? 100 : 0);
   const [isFinished, setIsFinished] = useState(startFinished);
   const [autoAdvanceRemaining, setAutoAdvanceRemaining] = useState(FINISHED_AUTO_ADVANCE_S);
+  const [photoDeleted, setPhotoDeleted] = useState(false);
+
+  // Once the print is out, delete the photo from Niki; only then confirm it on screen
+  const onPrintedRef = useRef(onPrinted);
+  useEffect(() => {
+    onPrintedRef.current = onPrinted;
+  });
+  useEffect(() => {
+    if (!isFinished) return;
+    let cancelled = false;
+    Promise.resolve(onPrintedRef.current?.()).then(() => {
+      if (!cancelled) setPhotoDeleted(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isFinished]);
 
   useEffect(() => {
     // TTS auto-starts immediately on mount when entering PRINT_PHOTO.
@@ -379,10 +398,13 @@ export const PrintingView: React.FC<
                   {PRINT_SUCCESS_SCRIPT.readyTitle}
                 </h1>
 
-                {/* Required privacy confirmation, always shown */}
+                {/* Required privacy confirmation, shown only once the photo is actually deleted.
+                    Space is reserved so the layout doesn't shift when it appears. */}
                 <p
                   role="status"
-                  className="mt-3 flex items-center justify-center lg:justify-start gap-2 text-white/90 text-lg font-medium k-enter k-d1"
+                  className={`mt-3 flex items-center justify-center lg:justify-start gap-2 text-white/90 text-lg font-medium k-enter k-d1 ${
+                    photoDeleted ? '' : 'invisible'
+                  }`}
                 >
                   <ShieldCheck className="w-5 h-5 shrink-0" aria-hidden="true" />
                   {PRINT_SUCCESS_SCRIPT.photoDeleted}

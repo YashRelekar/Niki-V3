@@ -137,6 +137,12 @@ export default function App() {
     await refreshPhotoCount();
   };
 
+  // Printing finished: delete the chosen photo before the finished screen confirms it
+  const handlePrinted = async () => {
+    await localStore.clearAllPhotos();
+    await refreshPhotoCount();
+  };
+
   const currentKioskState: KioskStateType =
     backendState.niki_ui_state?.state || 'IDLE';
 
@@ -225,6 +231,7 @@ export default function App() {
           <PrintingView
             deviceIdiom="pad"
             chosenPhoto={backendState.niki_ui_state?.chosenPhoto}
+            onPrinted={handlePrinted}
             onDone={() =>
               backendService.transitionKioskState('GOODBYE')
             }
@@ -252,6 +259,7 @@ export default function App() {
             deviceIdiom="pad"
             chosenPhoto={backendState.niki_ui_state?.chosenPhoto}
             startFinished
+            onPrinted={handlePrinted}
             onDone={() =>
               backendService.transitionKioskState('GOODBYE')
             }
