@@ -297,11 +297,12 @@ export const CameraView: React.FC<CameraViewProps> = ({
   const isAnimating = countdown !== null || isCapturing;
 
   return (
-    <div className="relative w-full h-full flex flex-col lg:flex-row items-center justify-center gap-5 lg:gap-8 bg-brand overflow-hidden select-none px-4 py-4">
+    <div className="relative w-full h-full flex items-center justify-center bg-brand overflow-hidden select-none px-4 py-4">
+      <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-5 lg:gap-8 w-full">
       <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
 
       {/* Left: camera window + controls */}
-      <div className="flex flex-col items-center gap-5 min-w-0 k-enter k-d1">
+      <div className="flex w-fit flex-col items-stretch gap-5 min-w-0 k-enter k-d1">
         <div
           className={`relative h-[min(46dvh,400px)] lg:h-[min(52dvh,460px)] aspect-[4/3] max-w-full rounded-2xl overflow-hidden border-4 shadow-2xl bg-ground-deep transition-all duration-150 ${
             countdown !== null
@@ -373,8 +374,8 @@ export const CameraView: React.FC<CameraViewProps> = ({
           )}
         </div>
 
-        {/* Control row: central shutter */}
-        <div className="flex items-center gap-12 sm:gap-16 k-enter k-d2">
+        {/* Control row: central shutter, centered to the window's width */}
+        <div className="flex w-full items-center justify-center gap-12 sm:gap-16 k-enter k-d2">
           <button
             onClick={triggerCountdownAndCapture}
             disabled={isAnimating || capturedPhotos.length >= MAX_PHOTOS}
@@ -464,6 +465,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
             <ArrowRight className="w-5 h-5 shrink-0" />
           </button>
         </div>
+      </div>
       </div>
     </div>
   );
