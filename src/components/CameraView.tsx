@@ -14,7 +14,9 @@ interface CameraViewProps {
  * Solid Cathay-green slide; the live preview sits in a small, centered,
  * white-outlined "video call" window instead of filling the screen.
  * A dismissible instruction card explains the 3-second pose timer before
- * the first shot. Control bar: Back (left) · Shutter (center) · Next (right).
+ * the first shot. The shutter sits centred under the preview; Back, Retake and
+ * Next (enabled from the first shot) live in the side panel, which matches the
+ * preview's height on wide screens.
  */
 export const CameraView: React.FC<CameraViewProps> = ({
   onPhotoSubmitted,
@@ -297,11 +299,15 @@ export const CameraView: React.FC<CameraViewProps> = ({
   const isAnimating = countdown !== null || isCapturing;
 
   return (
-    <div className="relative w-full h-full flex flex-col lg:flex-row items-center justify-center gap-5 lg:gap-8 bg-brand overflow-hidden select-none px-4 py-4">
+    <div className="relative w-full h-full flex items-center justify-center bg-brand overflow-hidden select-none px-4 py-4">
       <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
 
-      {/* Left: camera window + controls */}
-      <div className="flex flex-col items-center gap-5 min-w-0 k-enter k-d1">
+      {/* Camera + panel group, centred as one unit. On wide screens the panel
+          top-aligns with the preview and shares its height. */}
+      <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 max-w-full">
+
+      {/* Left: camera window + shutter */}
+      <div className="flex flex-col items-center gap-6 min-w-0 k-enter k-d1">
         <div
           className={`relative h-[min(46dvh,400px)] lg:h-[min(52dvh,460px)] aspect-[4/3] max-w-full rounded-2xl overflow-hidden border-4 shadow-2xl bg-ground-deep transition-all duration-150 ${
             countdown !== null
@@ -378,17 +384,8 @@ export const CameraView: React.FC<CameraViewProps> = ({
           )}
         </div>
 
-        {/* Control row: Back - central shutter */}
-        <div className="flex items-center gap-12 sm:gap-16 k-enter k-d2">
-          <button
-            onClick={handleCancel}
-            disabled={isAnimating}
-            className="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-brand-deep border border-teal-800/80 text-teal-100 text-xs sm:text-sm font-semibold hover:bg-brand-dark active:scale-[0.97] transition shadow-lg disabled:opacity-50"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back</span>
-          </button>
-
+        {/* Shutter, centred under the preview */}
+        <div className="flex justify-center k-enter k-d2">
           <button
             onClick={triggerCountdownAndCapture}
             disabled={isAnimating || capturedPhotos.length >= MAX_PHOTOS}
@@ -397,16 +394,15 @@ export const CameraView: React.FC<CameraViewProps> = ({
           >
             <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-white transition-transform group-hover:scale-90 group-active:scale-75 shadow" />
           </button>
-
-          <div className="w-[76px]" aria-hidden="true" />
         </div>
       </div>
 
       {/* Right: shot-tray card */}
-      <div className="w-full max-w-[300px] rounded-3xl bg-white/95 p-5 shadow-2xl flex flex-col gap-4 k-enter k-d2">
+      <div className="w-full max-w-[300px] lg:w-[300px] lg:shrink-0 lg:h-[min(52dvh,460px)] rounded-3xl bg-white/95 p-5 shadow-2xl flex flex-col justify-between gap-4 k-enter k-d2">
+        <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-extrabold text-brand-deep">Smile!</h1>
-          <span className="font-mono-tabular rounded-xl bg-brand/10 px-3 py-1.5 text-sm font-extrabold text-brand tabular-nums">
+          <span className="rounded-xl bg-brand/10 px-3 py-1.5 text-sm font-extrabold text-brand tabular-nums">
             {capturedPhotos.length}/{MAX_PHOTOS}
           </span>
         </div>
@@ -447,6 +443,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
             ? 'All 3 shots ready — pick your favourite!'
             : 'Saved! Take a few more, or tap Next.'}
         </p>
+        </div>
 
         <div className="flex flex-col gap-2.5">
           <div className="grid grid-cols-2 gap-2.5">
@@ -465,7 +462,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
               className="flex min-h-[54px] items-center justify-center gap-2 rounded-2xl border-2 border-teal-800/25 bg-brand/5 px-4 py-2.5 text-sm font-bold text-brand-deep transition-colors hover:bg-brand/10 disabled:opacity-45"
             >
               <RotateCcw className="h-4 w-4 shrink-0" />
-              <span>Retake last</span>
+              <span>Retake</span>
             </button>
           </div>
 
@@ -480,6 +477,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
             <ArrowRight className="w-5 h-5 shrink-0" />
           </button>
         </div>
+      </div>
       </div>
     </div>
   );
