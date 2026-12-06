@@ -449,14 +449,25 @@ export const CameraView: React.FC<CameraViewProps> = ({
         </p>
 
         <div className="flex flex-col gap-2.5">
-          <button
-            onClick={handleRetakeLast}
-            disabled={capturedPhotos.length === 0 || isAnimating}
-            className="flex min-h-[54px] items-center justify-center gap-2 rounded-2xl border-2 border-teal-800/25 bg-brand/5 px-4 py-2.5 text-sm font-bold text-brand-deep transition-colors hover:bg-brand/10 disabled:opacity-45"
-          >
-            <RotateCcw className="h-4 w-4 shrink-0" />
-            <span>Retake last</span>
-          </button>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              onClick={handleCancel}
+              disabled={isAnimating}
+              className="flex min-h-[54px] items-center justify-center gap-2 rounded-2xl border-2 border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-45"
+            >
+              <ArrowLeft className="h-4 w-4 shrink-0" />
+              <span>Back</span>
+            </button>
+
+            <button
+              onClick={handleRetakeLast}
+              disabled={capturedPhotos.length === 0 || isAnimating}
+              className="flex min-h-[54px] items-center justify-center gap-2 rounded-2xl border-2 border-teal-800/25 bg-brand/5 px-4 py-2.5 text-sm font-bold text-brand-deep transition-colors hover:bg-brand/10 disabled:opacity-45"
+            >
+              <RotateCcw className="h-4 w-4 shrink-0" />
+              <span>Retake last</span>
+            </button>
+          </div>
 
           <button
             onClick={handleFinish}
