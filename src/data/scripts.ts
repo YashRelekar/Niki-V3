@@ -35,20 +35,20 @@ export const PRINTING_MONOLOGUE_LINES: string[] = [
 
 /** Stage copy shown under the printing progress bar. */
 export const PRINTING_STAGE_SCRIPT = [
-  'Optimizing souvenir resolution & colors...',
-  'Thermal printing souvenir postcard...',
-  'Finalizing glossy finish & dispensing...',
+  'Printing your photo',
+  'Almost done',
+  'Nearly there',
 ] as const;
 
 export const PRINT_SUCCESS_SCRIPT = {
-  finishedHeadline: 'Printing Finished!',
-  trayLine: 'Please check the dispenser tray below for your printed souvenir.',
-  collectLine: 'Please collect your souvenir print from the tray below.',
-  badge: 'Cathay Pacific Souvenir',
-  headline: 'Print success!',
-  emoji: '🎉',
-  countdown: 'Returning to start in',
-  tapToFinish: 'Tap anywhere to finish now',
+  /** Finished-print screen (printing layout, left side): one action. */
+  readyTitle: 'Your photo is ready!',
+  /** Label under the tray arrow in the print panel once finished. */
+  readyBody: 'Take it from the slot below',
+  /** Required privacy confirmation, always shown on the finished-print screen. */
+  photoDeleted: 'Photo deleted from Niki',
+  doneButton: 'Done',
+  noPrintLink: "Didn't get your print?",
 } as const;
 
 /** 7. PAPER_JAM_RECOVERY — Niki's spoken reassurance (CALM emotion, ~2.5s). */

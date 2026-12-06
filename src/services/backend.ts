@@ -445,9 +445,8 @@ class BackendService {
         break;
       case 'print_done':
       case 'resolve_jam':
+        // The finished screen moves on itself (Done / 8s auto-continue → Goodbye → Idle)
         this.transitionKioskState('PRINT_SUCCESS');
-        setTimeout(() => this.transitionKioskState('GOODBYE'), 3000);
-        setTimeout(() => this.transitionKioskState('IDLE'), 6000);
         break;
       case 'print_fail':
       case 'paper_jam':

@@ -18,7 +18,6 @@ import {
   ImageSelectionView,
   PrintingView,
   PaperJamRecoveryView,
-  PrintSuccessView,
   GoodbyeView,
   ThinkingView,
 } from './components/KioskViews';
@@ -216,7 +215,7 @@ export default function App() {
             deviceIdiom="pad"
             chosenPhoto={backendState.niki_ui_state?.chosenPhoto}
             onDone={() =>
-              backendService.transitionKioskState('PRINT_SUCCESS')
+              backendService.transitionKioskState('GOODBYE')
             }
             onPaperJam={() =>
               backendService.transitionKioskState('PAPER_JAM_RECOVERY')
@@ -230,16 +229,24 @@ export default function App() {
             chosenPhoto={backendState.niki_ui_state?.chosenPhoto}
             showDevSkip={previewMode === 'dev'}
             onResolved={() =>
-              backendService.transitionKioskState('PRINT_SUCCESS')
+              // Reprint: back to the printing animation, which ends on the finished screen
+              backendService.transitionKioskState('PRINT_PHOTO')
             }
           />
         );
       case 'PRINT_SUCCESS':
+        // Reached from the backend and Dev Studio: open straight on the finished screen
         return (
-          <PrintSuccessView
+          <PrintingView
             deviceIdiom="pad"
             chosenPhoto={backendState.niki_ui_state?.chosenPhoto}
-            onFinish={() => backendService.transitionKioskState('GOODBYE')}
+            startFinished
+            onDone={() =>
+              backendService.transitionKioskState('GOODBYE')
+            }
+            onPaperJam={() =>
+              backendService.transitionKioskState('PAPER_JAM_RECOVERY')
+            }
           />
         );
       case 'GOODBYE':

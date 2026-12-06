@@ -6,10 +6,9 @@ import {
   Printer,
   ArrowRight,
   Plane,
-  AlertTriangle,
+  ShieldCheck,
   CheckCircle2,
   ChevronRight,
-  PartyPopper,
 } from 'lucide-react';
 import { AirplaneSlider } from './AirplaneSlider';
 import { ScrambleText } from './ScrambleText';
@@ -250,13 +249,23 @@ export const ImageSelectionView: React.FC<ImageSelectionViewProps> = ({
   );
 };
 
-// 5. PRINTING VIEW with post-print Move On & Paper Jam options
+// 5. PRINTING VIEW: while printing, the photo slides out of the dispenser
+// slot (tray arrow below). Once finished, the same layout becomes the
+// finished screen: one action (Done, auto-continues) and a quiet jam link.
+const FINISHED_AUTO_ADVANCE_S = 8;
+
 export const PrintingView: React.FC<
-  ViewProps & { chosenPhoto?: string; onDone?: () => void; onPaperJam?: () => void }
-> = ({ deviceIdiom = 'pad', chosenPhoto, onDone, onPaperJam }) => {
-  const [progress, setProgress] = useState(0);
-  const [isFinished, setIsFinished] = useState(false);
-  const [autoAdvanceRemaining, setAutoAdvanceRemaining] = useState(14);
+  ViewProps & {
+    chosenPhoto?: string;
+    onDone?: () => void;
+    onPaperJam?: () => void;
+    /** Open directly on the finished screen (PRINT_SUCCESS state), skipping the print animation. */
+    startFinished?: boolean;
+  }
+> = ({ deviceIdiom = 'pad', chosenPhoto, onDone, onPaperJam, startFinished = false }) => {
+  const [progress, setProgress] = useState(startFinished ? 100 : 0);
+  const [isFinished, setIsFinished] = useState(startFinished);
+  const [autoAdvanceRemaining, setAutoAdvanceRemaining] = useState(FINISHED_AUTO_ADVANCE_S);
 
   useEffect(() => {
     // TTS auto-starts immediately on mount when entering PRINT_PHOTO.
@@ -264,6 +273,8 @@ export const PrintingView: React.FC<
     // user-facing playback controls — narration stops automatically when
     // the guest moves on, the component unmounts, or the monologue completes.
     /* print page is silent - the animation narrates itself */
+
+    if (startFinished) return;
 
     // Auto-progress print job over 4.2 seconds
     const startTime = Date.now();
@@ -316,98 +327,98 @@ export const PrintingView: React.FC<
 
   return (
     <div className="w-full h-full flex items-center justify-center p-6 sm:p-8 select-none overflow-hidden">
-      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 items-center gap-6 k-enter">
-        {/* Left: status, progress, actions */}
-        <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left gap-4">
+      {/* One composition: fixed-width left column + panel, centred as a group.
+          The same frame is used while printing and once finished, so nothing shifts. */}
+      {/* Column width 410.5px = the "Your photo is ready!" title width at 42px, so the
+          title and Done share both edges. The column is vertically centred on the panel. */}
+      <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12 max-w-full k-enter">
+        {/* Left: status + progress while printing; finished message + actions after */}
+        <div
+          className={`w-full max-w-[410.5px] lg:w-[410.5px] flex flex-col items-center lg:items-start text-center lg:text-left ${
+            isFinished ? '' : 'gap-4'
+          }`}
+        >
           {!isFinished ? (
-            <h1 className="font-bold drop-shadow text-3xl sm:text-4xl md:text-5xl text-white">
-              Printing… <span className="tabular-nums">{progress}%</span>
-            </h1>
-          ) : (
-            <div className="space-y-1">
-              <h1 className="font-bold drop-shadow text-3xl sm:text-4xl md:text-5xl text-white">
-                <ScrambleText text={PRINT_SUCCESS_SCRIPT.finishedHeadline} />
+            <>
+              <h1 className="font-extrabold drop-shadow text-3xl sm:text-4xl md:text-[42px] leading-tight text-balance text-white">
+                Printing… <span className="tabular-nums">{progress}%</span>
               </h1>
-              <p className="text-teal-100 text-base sm:text-lg font-medium">
-                {PRINT_SUCCESS_SCRIPT.trayLine}
-              </p>
-            </div>
-          )}
 
-          <div className="w-full max-w-md">
-            <div className="w-full h-3 bg-black/30 rounded-full overflow-hidden shadow-inner">
-              <div
-                className={`h-full w-full origin-left transition-transform duration-150 ease-out rounded-full ${
-                  isFinished
-                    ? 'bg-gradient-to-r from-teal-300 to-emerald-400'
-                    : 'bg-gradient-to-r from-teal-300 via-teal-400 to-emerald-400'
-                }`}
-                style={{ transform: `scaleX(${progress / 100})` }}
-              />
-            </div>
-            {!isFinished && (
-              <p className="mt-3 text-teal-200/90 text-xs sm:text-sm font-medium">
-                {getStageDescription()}
-              </p>
-            )}
-          </div>
-
-          {isFinished ? (
-            <div className="flex flex-col items-center lg:items-start gap-3 w-full max-w-md k-enter k-d2">
-              <div className="text-sm text-teal-100 font-semibold">
-                How does your print look?
+              <div className="w-full">
+                <div className="w-full h-3 bg-black/30 rounded-full overflow-hidden shadow-inner">
+                  <div
+                    className="h-full w-full origin-left transition-transform duration-150 ease-out rounded-full bg-gradient-to-r from-teal-300 via-teal-400 to-emerald-400"
+                    style={{ transform: `scaleX(${progress / 100})` }}
+                  />
+                </div>
+                <p className="mt-3 text-teal-100 text-lg font-medium text-pretty">
+                  {getStageDescription()}
+                </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-stretch gap-3 w-full">
+              {onDone && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsFinished(true);
+                  }}
+                  className="px-5 py-2 rounded-lg bg-brand-deep hover:bg-brand-dark border border-teal-800/70 text-teal-100 text-lg font-medium transition active:scale-[0.97] shadow"
+                >
+                  Skip to Finish
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              <div>
+                <h1 className="font-extrabold drop-shadow text-3xl sm:text-4xl md:text-[42px] leading-tight text-balance lg:whitespace-nowrap text-white">
+                  {PRINT_SUCCESS_SCRIPT.readyTitle}
+                </h1>
+
+                {/* Required privacy confirmation, always shown */}
+                <p
+                  role="status"
+                  className="mt-3 flex items-center justify-center lg:justify-start gap-2 text-white/90 text-lg font-medium k-enter k-d1"
+                >
+                  <ShieldCheck className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  {PRINT_SUCCESS_SCRIPT.photoDeleted}
+                </p>
+              </div>
+
+              {/* Done spans the column. 32px above it; the link's text sits 16px below
+                  it (8px gap + the link's own 8px padding) */}
+              <div className="mt-8 flex flex-col items-center lg:items-start gap-2 w-full k-enter k-d2">
                 <button
                   onClick={() => onDone?.()}
-                  className="flex-1 px-6 py-3 rounded-2xl bg-white text-brand hover:bg-white/95 font-bold shadow-xl transition active:scale-[0.97] flex items-center justify-center gap-2 text-sm sm:text-base"
+                  className="k-btn-primary k-btn-on-canvas w-full tabular-nums"
                 >
-                  <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />
-                  <span className="whitespace-nowrap">Photo received, move on!</span>
+                  {PRINT_SUCCESS_SCRIPT.doneButton} ({autoAdvanceRemaining})
                 </button>
 
                 <button
                   onClick={() => onPaperJam?.()}
-                  className="px-5 py-3 rounded-2xl bg-amber-400 text-amber-950 hover:bg-amber-300 font-bold shadow-xl transition active:scale-[0.97] flex items-center justify-center gap-2 text-sm sm:text-base"
+                  className="lg:-ml-4 px-4 py-2 rounded-xl text-white/85 hover:text-white hover:bg-white/10 text-lg font-medium underline underline-offset-4 decoration-white/40 transition active:scale-[0.97]"
                 >
-                  <AlertTriangle className="w-5 h-5 shrink-0 text-amber-800" />
-                  <span className="whitespace-nowrap">Paper Jammed / Stuck?</span>
+                  {PRINT_SUCCESS_SCRIPT.noPrintLink}
                 </button>
               </div>
-
-              <div className="text-xs text-white/80 tabular-nums">
-                Auto-continuing in <strong>{autoAdvanceRemaining}s</strong> if already collected
-              </div>
-            </div>
-          ) : (
-            onDone && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsFinished(true);
-                }}
-                className="px-5 py-2 rounded-lg bg-brand-deep hover:bg-brand-dark border border-teal-800/70 text-teal-100 text-xs sm:text-sm font-medium transition active:scale-[0.97] shadow"
-              >
-                Skip to Finish
-              </button>
-            )
+            </>
           )}
         </div>
 
         {/* Right: dispenser slot — the photo slides out, pointing at the tray below */}
-        <div className="lg:col-span-5 flex justify-center">
-          <div className="rounded-3xl bg-white/10 border border-white/15 p-5 w-full max-w-[300px] k-enter k-d1">
+        <div className="shrink-0 flex justify-center">
+          <div className="rounded-3xl bg-white/10 border border-white/15 p-5 w-[300px] max-w-full k-enter k-d1">
             <div className="relative flex flex-col items-center">
               {/* Printer slot */}
               <div className="z-10 h-5 w-full rounded-full border-2 border-teal-950 bg-teal-950 shadow-inner" />
 
               {/* Photo emerging */}
-              <div className="relative -mt-2 h-56 w-44 overflow-hidden">
+              <div className="relative -mt-2 h-56 w-52 overflow-hidden">
                 <div
-                  className="mx-auto w-40 rounded-lg bg-white p-2 pb-3 shadow-xl transition-transform duration-300"
+                  className="mx-auto w-48 rounded-lg bg-white p-2 pb-3 shadow-xl transition-transform duration-300"
                   style={{
-                    transform: `translateY(${isFinished ? '14px' : `${-140 + progress * 1.55}px`})`,
+                    transform: `translateY(${isFinished ? '14px' : `${-164 + progress * 1.79}px`})`,
                   }}
                 >
                   {chosenPhoto ? (
@@ -434,8 +445,8 @@ export const PrintingView: React.FC<
                   className={`h-8 w-8 stroke-[3] ${isFinished ? 'animate-bounce' : ''}`}
                   aria-hidden="true"
                 />
-                <span className="text-center text-sm font-extrabold">
-                  {isFinished ? 'Take your photo!' : 'Photo comes out here'}
+                <span className="text-center text-lg font-extrabold text-pretty">
+                  {isFinished ? PRINT_SUCCESS_SCRIPT.readyBody : 'Photo comes out here'}
                 </span>
               </div>
             </div>
@@ -449,7 +460,7 @@ export const PrintingView: React.FC<
 
 // 5b. PAPER JAM RECOVERY VIEW (Alternate screen when paper jam is reported)
 // "Holding pattern": a small plane circles the printer, then flies off and
-// the screen hands straight over to PRINT_SUCCESS at 6s, no extra pause.
+// the screen hands back to PRINT_PHOTO at 6s (reprint, then the finished screen).
 const JAM_RECOVERY_MS = 6000;
 const JAM_EXIT_MS = 800; // plane flies off + circle settles in the last 0.8s
 
@@ -615,62 +626,6 @@ export const PaperJamRecoveryView: React.FC<
           {PAPER_JAM_SCRIPT.skipButton}
         </button>
       )}
-    </div>
-  );
-};
-
-// 6. PRINT SUCCESS VIEW matching PrintSuccessView.swift
-export const PrintSuccessView: React.FC<
-  ViewProps & { chosenPhoto?: string; onFinish?: () => void }
-> = ({ deviceIdiom = 'pad', chosenPhoto, onFinish }) => {
-  const [secondsRemaining, setSecondsRemaining] = useState(5);
-
-  // Latest onFinish without restarting the countdown when the parent re-renders
-  const onFinishRef = useRef(onFinish);
-  useEffect(() => {
-    onFinishRef.current = onFinish;
-  });
-
-  // The updater stays pure; the parent callback fires from an effect, not during render.
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSecondsRemaining((prev) => Math.max(0, prev - 1));
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    if (secondsRemaining === 0) onFinishRef.current?.();
-  }, [secondsRemaining]);
-
-  return (
-    <div
-      onClick={onFinish}
-      className="w-full h-full flex flex-col items-center justify-center text-center p-6 sm:p-8 select-none cursor-pointer"
-    >
-      <PartyPopper aria-hidden="true" className="w-12 h-12 sm:w-14 sm:h-14 mb-3 text-teal-100 k-pop" />
-
-      {chosenPhoto && (
-        <div className="relative mb-4 w-48 h-36 sm:w-60 sm:h-44 rounded-2xl overflow-hidden border-4 border-white shadow-2xl p-1 bg-white k-enter k-d1">
-          <img src={chosenPhoto} alt="Souvenir photo" className="w-full h-full object-cover rounded-xl" />
-          <div className="absolute bottom-2 inset-x-2 bg-brand py-1 text-[11px] font-bold text-white rounded-lg shadow">
-            {PRINT_SUCCESS_SCRIPT.badge}
-          </div>
-        </div>
-      )}
-
-      <h1 className="font-bold text-white drop-shadow text-3xl sm:text-4xl md:text-5xl lg:text-6xl k-enter k-d2">
-        <ScrambleText text={PRINT_SUCCESS_SCRIPT.headline} delay={180} />
-      </h1>
-      <p className="mt-3 text-white/90 text-base sm:text-lg md:text-xl font-medium k-enter k-d3">
-        {PRINT_SUCCESS_SCRIPT.collectLine}
-      </p>
-
-      <div className="mt-6 inline-flex items-center gap-3 px-4 py-2 rounded-full bg-brand-deep border border-teal-800/80 text-teal-100 text-xs sm:text-sm tabular-nums shadow-lg k-enter k-d4">
-        <span>{PRINT_SUCCESS_SCRIPT.countdown} <strong>{secondsRemaining}s</strong></span>
-        <span className="text-teal-200/80">{PRINT_SUCCESS_SCRIPT.tapToFinish}</span>
-      </div>
     </div>
   );
 };
