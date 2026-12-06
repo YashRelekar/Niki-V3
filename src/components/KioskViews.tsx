@@ -96,11 +96,20 @@ export const ImageSelectionView: React.FC<ImageSelectionViewProps> = ({
 
   const isPad = deviceIdiom === 'pad';
 
+  // The photo currently centered in the viewport — driven by scroll position
+  // so the slider, drag, and clicks all stay in sync.
+  const viewedIndex = Math.min(
+    photoURLs.length - 1,
+    Math.max(0, Math.round(scrollProgress * (photoURLs.length - 1)))
+  );
+
   const handleSliderChange = (progress: number) => {
     setScrollProgress(progress);
     if (scrollContainerRef.current) {
       const container = scrollContainerRef.current;
       const maxScroll = container.scrollWidth - container.clientWidth;
+      // Direct 1:1 mapping — no smooth-scroll easing, so the track feels
+      // as immediate as the rest of the app.
       container.scrollLeft = maxScroll * progress;
     }
   };
@@ -118,6 +127,15 @@ export const ImageSelectionView: React.FC<ImageSelectionViewProps> = ({
   const handleSelect = () => {
     setLoadingNext(true);
     onSelectPhotoAtIndex(selectedIndex);
+  };
+
+  const handlePhotoClick = (index: number) => {
+    setSelectedIndex(index);
+    if (scrollContainerRef.current) {
+      const container = scrollContainerRef.current;
+      const maxScroll = container.scrollWidth - container.clientWidth;
+      container.scrollLeft = maxScroll * (photoURLs.length > 1 ? index / (photoURLs.length - 1) : 0);
+    }
   };
 
   return (
@@ -144,22 +162,23 @@ export const ImageSelectionView: React.FC<ImageSelectionViewProps> = ({
         <div
           ref={scrollContainerRef}
           onScroll={handleContainerScroll}
-          className="w-full overflow-x-auto scrollbar-none flex gap-4 sm:gap-6 py-4 px-2 scroll-smooth"
+          className="w-full overflow-x-auto scrollbar-none flex items-center gap-4 sm:gap-6 py-4 px-2"
         >
           {photoURLs.map((url, index) => {
             const isSelected = selectedIndex === index;
+            const isViewed = viewedIndex === index;
             return (
               <div
                 key={index}
-                onClick={() => setSelectedIndex(index)}
-                className={`relative flex-shrink-0 cursor-pointer rounded-2xl overflow-hidden transition-[transform,border-color,opacity] duration-200 border-4 ${
-                  isSelected
-                    ? 'border-white scale-105 shadow-2xl ring-4 ring-teal-400/80'
-                    : 'border-transparent hover:scale-102 opacity-75 hover:opacity-100'
+                onClick={() => handlePhotoClick(index)}
+                className={`relative flex-shrink-0 cursor-pointer rounded-2xl overflow-hidden transition-[transform,border-color,opacity,filter] duration-200 border-4 ${
+                  isViewed
+                    ? 'border-white shadow-2xl ring-4 ring-teal-400/80 opacity-100'
+                    : 'border-transparent scale-[0.82] opacity-45 saturate-[0.6]'
                 }`}
                 style={{
-                  width: isPad ? 300 : 220,
-                  height: isPad ? 200 : 150,
+                  width: isPad ? 480 : 340,
+                  height: isPad ? 330 : 235,
                 }}
               >
                 <img

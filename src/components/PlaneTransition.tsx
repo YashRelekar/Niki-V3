@@ -17,7 +17,12 @@ interface PlaneTransitionProps {
   onComplete: () => void;
 }
 
-function playSoftWhoosh() {
+// Shared AudioContext, unlocked on the user's first gesture so the whoosh
+// can sound from the very first transition (autoplay policy otherwise
+// suspends any context created before interaction).
+let sharedAudioCtx: AudioContext | null = null;
+
+function unlockAudio() {
   if (typeof window === 'undefined') return;
   try {
     const AudioCtx =
@@ -25,8 +30,30 @@ function playSoftWhoosh() {
       (window as unknown as { webkitAudioContext?: typeof AudioContext })
         .webkitAudioContext;
     if (!AudioCtx) return;
+    if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+    if (sharedAudioCtx.state === 'suspended') {
+      sharedAudioCtx.resume().catch(() => {});
+    }
+  } catch {
+    // Ignore blocked audio contexts
+  }
+}
 
-    const ctx = new AudioCtx();
+if (typeof window !== 'undefined') {
+  const unlock = () => {
+    unlockAudio();
+    window.removeEventListener('pointerdown', unlock);
+    window.removeEventListener('keydown', unlock);
+  };
+  window.addEventListener('pointerdown', unlock, { once: true });
+  window.addEventListener('keydown', unlock, { once: true });
+}
+
+function playSoftWhoosh() {
+  unlockAudio();
+  if (!sharedAudioCtx || sharedAudioCtx.state !== 'running') return;
+  try {
+    const ctx = sharedAudioCtx;
     const duration = 0.65;
     const sampleRate = ctx.sampleRate;
     const bufferSize = Math.floor(sampleRate * duration);
@@ -58,10 +85,6 @@ function playSoftWhoosh() {
 
     noise.start();
     noise.stop(ctx.currentTime + duration);
-
-    window.setTimeout(() => {
-      ctx.close().catch(() => {});
-    }, 750);
   } catch {
     // Ignore blocked audio contexts
   }
