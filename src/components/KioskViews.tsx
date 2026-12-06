@@ -656,18 +656,13 @@ export const GoodbyeView: React.FC<ViewProps & { onComplete?: () => void }> = ({
     >
       <Plane aria-hidden="true" className="w-12 h-12 sm:w-14 sm:h-14 mb-4 text-teal-100 k-enter k-d1" />
 
-      <h1 className="font-bold text-white drop-shadow text-3xl sm:text-4xl md:text-5xl k-enter k-d2">
+      <h1 className="font-extrabold text-white drop-shadow text-3xl sm:text-4xl md:text-[42px] leading-tight text-balance k-enter k-d2">
         <ScrambleText text={GOODBYE_SCRIPT.headline} delay={140} />
       </h1>
 
-      <p className="mt-3 text-white/85 text-base sm:text-lg max-w-md k-enter k-d3">
+      <p className="mt-3 text-white/85 text-lg max-w-2xl text-pretty k-enter k-d3">
         {GOODBYE_SCRIPT.body}
       </p>
-
-      <div className="mt-8 flex items-center gap-3 text-white/60 text-xs sm:text-sm k-enter k-d4">
-        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-        <span>{GOODBYE_SCRIPT.footer}</span>
-      </div>
     </div>
   );
 };

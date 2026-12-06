@@ -72,8 +72,7 @@ export const PAPER_JAM_SCRIPT = {
 export const GOODBYE_SCRIPT = {
   emoji: '✈️',
   headline: 'Have a wonderful journey!',
-  body: 'Thank you for visiting Cathay Pacific. Resetting kiosk for the next guest...',
-  footer: 'Returning to home screen...',
+  body: 'Thank you for flying with Cathay Pacific.',
 } as const;
 
 /** Voice-test sample used by the Dev Studio. */
