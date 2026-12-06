@@ -160,7 +160,7 @@ export const ImageSelectionView: React.FC<ImageSelectionViewProps> = ({
         <div
           ref={scrollContainerRef}
           onScroll={handleContainerScroll}
-          className="w-full overflow-x-auto scrollbar-none flex items-center gap-4 sm:gap-6 py-4 px-2"
+          className="w-full max-w-[88%] mx-auto overflow-x-auto scrollbar-none flex items-center gap-4 sm:gap-6 py-4 px-2 [mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)]"
         >
           {photoURLs.map((url, index) => {
             const isSelected = selectedIndex === index;
@@ -190,12 +190,16 @@ export const ImageSelectionView: React.FC<ImageSelectionViewProps> = ({
                   Photo #{index + 1}
                 </div>
 
-                {/* Selection Checkmark Badge */}
-                {isSelected && (
-                  <div className="absolute top-3 right-3 w-9 h-9 rounded-full bg-brand flex items-center justify-center shadow-lg border-2 border-white k-pop">
-                    <Check className="w-5 h-5 text-white stroke-[3]" />
-                  </div>
-                )}
+                {/* Selection indicator: check = selected, empty circle = unselected */}
+                <div
+                  className={`absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center k-pop ${
+                    isSelected
+                      ? 'bg-brand border-2 border-white shadow-lg'
+                      : 'border-2 border-white/80 bg-black/25'
+                  }`}
+                >
+                  {isSelected && <Check className="w-5 h-5 text-white stroke-[3]" />}
+                </div>
               </div>
             );
           })}
