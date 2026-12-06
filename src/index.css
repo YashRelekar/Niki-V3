@@ -203,6 +203,45 @@
 }
 .animate-niki-sweep { animation: niki-sweep 1.4s ease-in-out infinite; }
 
+/* ── Jam recovery: "holding pattern" ── */
+/* The ring carries the plane and its trail; 2 calm loops, then it stops level */
+@keyframes niki-orbit {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(720deg); }
+}
+.k-orbit { animation: niki-orbit 5.2s linear both; }
+
+/* At the top of the loop the plane already heads right: it just keeps going */
+@keyframes niki-fly-off {
+  0%   { transform: translate(-50%, -50%) translateX(0);     opacity: 1; }
+  100% { transform: translate(-50%, -50%) translateX(70vw);  opacity: 0; }
+}
+.k-fly-off { animation: niki-fly-off 0.8s cubic-bezier(0.55, 0, 1, 0.45) both; }
+
+@keyframes niki-settle {
+  to { transform: scale(0.88); }
+}
+.k-settle { animation: niki-settle 0.8s cubic-bezier(0.23, 1, 0.32, 1) both; }
+
+@keyframes niki-shimmer {
+  from { background-position: 150% 0; }
+  to   { background-position: -50% 0; }
+}
+.k-shimmer {
+  background-image: linear-gradient(100deg, #fff 35%, #99f6e4 50%, #fff 65%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: niki-shimmer 2.6s ease-in-out infinite;
+}
+
+/* Reduce Motion stand-in for the orbit: a soft glow, no movement */
+@keyframes niki-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.35); }
+  50%      { box-shadow: 0 0 0 14px rgba(255, 255, 255, 0); }
+}
+
 /* Custom visible scrollbars for Dev Mode & Admin Console */
 ::-webkit-scrollbar {
   width: 8px;
@@ -228,4 +267,15 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+  .k-orbit-wrap { display: none; }
+  .k-shimmer { animation: none; color: #fff; background: none; }
+  .k-settle { transform: none; }
+  .k-reduce-glow { animation: niki-glow 2.4s ease-in-out infinite !important; }
 }
+/* Same stand-ins for the kiosk's own Reduce Motion toggle */
+.reduce-motion .k-orbit-wrap { display: none; }
+.reduce-motion .k-shimmer { animation: none; color: #fff; background: none; }
+.reduce-motion .k-settle { transform: none; }
+.reduce-motion .k-reduce-glow { animation: niki-glow 2.4s ease-in-out infinite !important; }
+/* The jam progress bar carries information, so it keeps its 6s fill */
+.reduce-motion .k-jam-bar { transition-duration: 6000ms !important; }

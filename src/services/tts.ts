@@ -193,6 +193,10 @@ export class NikiSpeechService {
         pitchMod = Math.max(0.9, this.basePitch * 0.9);
         rateMod = this.baseRate * 0.9;
         break;
+      case 'CALM':
+        // Warm and unhurried: base voice, a touch brisker so short lines stay short
+        rateMod = this.baseRate * 1.05;
+        break;
       case 'CONFUSED':
       case 'CONCERNED':
         pitchMod = Math.min(2.0, this.basePitch * 1.1);

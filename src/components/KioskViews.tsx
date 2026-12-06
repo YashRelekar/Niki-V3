@@ -6,9 +6,7 @@ import {
   ArrowRight,
   Plane,
   AlertTriangle,
-  RotateCcw,
   CheckCircle2,
-  Wrench,
   ChevronRight,
   PartyPopper,
 } from 'lucide-react';
@@ -402,161 +400,173 @@ export const PrintingView: React.FC<
 };
 
 // 5b. PAPER JAM RECOVERY VIEW (Alternate screen when paper jam is reported)
+// "Holding pattern": a small plane circles the printer, then flies off and
+// the screen hands straight over to PRINT_SUCCESS at 6s, no extra pause.
+const JAM_RECOVERY_MS = 6000;
+const JAM_EXIT_MS = 800; // plane flies off + circle settles in the last 0.8s
+
+// Trail dots behind the plane: angle (deg, counter-clockwise from the plane),
+// size and opacity taper off further from the plane.
+const ORBIT_TRAIL = Array.from({ length: 9 }, (_, i) => ({
+  angle: 16 + i * 11,
+  size: 7.2 - i * 0.6,
+  opacity: 0.85 - i * 0.09,
+}));
+const ORBIT_RADIUS = 46; // % of the orbit box
+
 export const PaperJamRecoveryView: React.FC<
-  ViewProps & { chosenPhoto?: string; onResolved?: () => void }
-> = ({ deviceIdiom = 'pad', chosenPhoto, onResolved }) => {
-  const [progress, setProgress] = useState(0);
-  const [activeStep, setActiveStep] = useState(1);
+  ViewProps & { chosenPhoto?: string; onResolved?: () => void; showDevSkip?: boolean }
+> = ({ onResolved, showDevSkip = false }) => {
+  const [filling, setFilling] = useState(false);
+  const [statusIndex, setStatusIndex] = useState(0);
+  const [exiting, setExiting] = useState(false);
+  const [staffCalled, setStaffCalled] = useState(false);
 
-  const steps = PAPER_JAM_SCRIPT.steps;
-
-  // Continuous fill of the threaded stage track: 3 gaps between 4 circles.
-  // intraStage = how far through the current stage's progress band we are.
-  const intraStage =
-    progress < 25
-      ? progress / 25
-      : progress < 55
-      ? (progress - 25) / 30
-      : progress < 85
-      ? (progress - 55) / 30
-      : (progress - 85) / 15;
-  const stageFillPct = Math.min(100, Math.max(0, ((activeStep - 1) + intraStage) / 3 * 100));
+  // Latest onResolved without restarting the timers when the parent re-renders
+  const onResolvedRef = useRef(onResolved);
+  useEffect(() => {
+    onResolvedRef.current = onResolved;
+  });
 
   useEffect(() => {
-    // Speak Niki's calming reassurance to the guest (CONCERNED emotion).
-    NikiSpeechService.shared.speak(PAPER_JAM_REASSURANCE, 'CONCERNED');
+    NikiSpeechService.shared.speak(PAPER_JAM_REASSURANCE, 'CALM');
 
-    const startTime = Date.now();
-    const duration = 6500; // 6.5s recovery process
-    const interval = setInterval(() => {
-      const elapsed = Date.now() - startTime;
-      const pct = Math.min(100, Math.round((elapsed / duration) * 100));
-      setProgress(pct);
+    // Start the fill on the next frame so the bar animates from 0
+    const raf = requestAnimationFrame(() =>
+      requestAnimationFrame(() => setFilling(true)),
+    );
+    const timers = [
+      ...PAPER_JAM_SCRIPT.statuses.slice(1).map((st, i) =>
+        setTimeout(() => setStatusIndex(i + 1), st.at),
+      ),
+      setTimeout(() => setExiting(true), JAM_RECOVERY_MS - JAM_EXIT_MS),
+      setTimeout(() => onResolvedRef.current?.(), JAM_RECOVERY_MS),
+    ];
 
-      if (pct < 25) setActiveStep(1);
-      else if (pct < 55) setActiveStep(2);
-      else if (pct < 85) setActiveStep(3);
-      else setActiveStep(4);
-
-      if (elapsed >= duration) {
-        clearInterval(interval);
-        setTimeout(() => {
-          onResolved?.();
-        }, 600);
-      }
-    }, 100);
-
-    return () => clearInterval(interval);
-  }, [onResolved]);
+    return () => {
+      cancelAnimationFrame(raf);
+      timers.forEach(clearTimeout);
+      // Never let the line bleed into the next screen
+      NikiSpeechService.shared.stop();
+    };
+  }, []);
 
   return (
-    <div className="w-full h-full flex flex-col items-center justify-between p-6 sm:p-8 select-none overflow-hidden">
-      {/* Top Banner Alert */}
-      <div className="w-full max-w-xl mx-auto flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-amber-400 text-amber-950 shadow-xl k-enter">
-        <div className="flex items-center gap-2.5">
-          <div className="w-3 h-3 rounded-full bg-amber-900 animate-ping shrink-0" />
-          <span className="text-sm sm:text-base font-bold">
-            {PAPER_JAM_SCRIPT.banner}
-          </span>
-        </div>
-        <span className="text-xs font-mono bg-amber-950/20 text-amber-950 px-2 py-0.5 rounded-lg tabular-nums">
-          {progress}%
-        </span>
-      </div>
-
-      {/* Center Main Stage Content */}
-      <div className="my-auto flex flex-col items-center text-center max-w-lg w-full k-enter k-d2">
-        {/* Animated Printer Mechanical Recovery Visual */}
-        <div className="relative mb-4 w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center k-enter">
-          <div className="absolute inset-0 rounded-3xl bg-brand-deep border-2 border-amber-400/50" />
-          <div className="relative w-20 h-20 rounded-2xl bg-slate-900 border border-amber-400/50 flex items-center justify-center">
-            <Printer className="w-10 h-10 text-amber-300" />
-            <RotateCcw className="w-6 h-6 text-teal-300 absolute -top-2 -right-2 animate-spin duration-1000" />
+    <div className="relative w-full h-full flex flex-col items-center justify-center text-center p-6 sm:p-8 select-none overflow-hidden">
+      <div className="flex flex-col items-center w-full max-w-5xl">
+        {/* Printer in a white circle, with a plane in a holding pattern */}
+        <div className="relative w-[179px] h-[179px] sm:w-[205px] sm:h-[205px] flex items-center justify-center k-enter">
+          <div
+            className={`k-reduce-glow w-[102px] h-[102px] sm:w-[115px] sm:h-[115px] rounded-full bg-white shadow-xl shadow-black/20 flex items-center justify-center ${
+              exiting ? 'k-settle' : ''
+            }`}
+          >
+            <Printer className="w-11 h-11 sm:w-[51px] sm:h-[51px] text-brand" strokeWidth={2} />
           </div>
-          {/* Animated paper moving upward (retracting) */}
-          <div className="absolute -bottom-1 w-12 h-6 bg-white/90 rounded-t shadow-md border border-slate-300 animate-pulse" />
+
+          <div className="k-orbit-wrap absolute inset-0 pointer-events-none" aria-hidden="true">
+            <div className="absolute inset-0 k-orbit">
+              {ORBIT_TRAIL.map((dot) => {
+                const rad = (-dot.angle * Math.PI) / 180;
+                return (
+                  <span
+                    key={dot.angle}
+                    className="absolute rounded-full bg-white transition-opacity duration-500"
+                    style={{
+                      width: dot.size,
+                      height: dot.size,
+                      left: `${50 + ORBIT_RADIUS * Math.sin(rad)}%`,
+                      top: `${50 - ORBIT_RADIUS * Math.cos(rad)}%`,
+                      transform: 'translate(-50%, -50%)',
+                      opacity: exiting ? 0 : dot.opacity,
+                    }}
+                  />
+                );
+              })}
+              {/* Plane at the top of the loop, nose along the clockwise path */}
+              <div
+                className={`absolute left-1/2 ${exiting ? 'k-fly-off' : ''}`}
+                style={{ top: `${50 - ORBIT_RADIUS}%`, transform: 'translate(-50%, -50%)' }}
+              >
+                <Plane
+                  className="w-[29px] h-[29px] sm:w-8 sm:h-8 text-white fill-white drop-shadow-md"
+                  style={{ transform: 'rotate(45deg)' }}
+                />
+              </div>
+            </div>
+          </div>
         </div>
 
-        <h1 className="font-bold text-white drop-shadow text-2xl sm:text-3xl md:text-4xl">
+        <h1
+          className={`mt-5 font-bold text-[25px] sm:text-[34px] md:text-[42px] leading-tight text-balance drop-shadow k-enter k-d1 ${
+            exiting ? 'text-white' : 'k-shimmer'
+          }`}
+        >
           {PAPER_JAM_SCRIPT.headline}
         </h1>
 
-        <p className="mt-2 text-teal-100 text-sm sm:text-base max-w-md">
+        <p className="mt-3 text-teal-50 text-sm sm:text-base md:text-[19px] max-w-3xl text-balance k-enter k-d2">
           {PAPER_JAM_SCRIPT.body}
         </p>
 
-        {/* Stage stepper: 4 large circles with the progress bar threading
-            through them — one hover-free glance shows where recovery is */}
-        <div className="mt-2 w-full max-w-lg k-enter k-d3">
-          <div className="relative">
-            {/* Threaded track + fill, spanning circle centers */}
-            <div className="absolute top-7 sm:top-8 left-[12.5%] right-[12.5%] h-1.5 rounded-full bg-black/30 -translate-y-1/2">
-              <div
-                className="h-full w-full origin-left rounded-full bg-amber-400 transition-transform duration-200 ease-out"
-                style={{ transform: `scaleX(${stageFillPct / 100})` }}
-              />
-            </div>
-
-            <div className="relative grid grid-cols-4">
-              {steps.map((st) => {
-                const isDone = activeStep > st.id || progress === 100;
-                const isCurrent = activeStep === st.id && progress < 100;
-
-                return (
-                  <div key={st.id} className="flex flex-col items-center gap-2">
-                    <div
-                      className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 flex items-center justify-center transition-colors duration-200 ${
-                        isDone
-                          ? 'bg-emerald-500 border-white text-white shadow-lg'
-                          : isCurrent
-                          ? 'bg-amber-400 border-white text-amber-950 shadow-lg scale-105'
-                          : 'bg-brand-deep border-teal-700/70 text-teal-200/70'
-                      }`}
-                    >
-                      {isDone ? (
-                        <CheckCircle2 className="w-6 h-6 stroke-[2.5]" />
-                      ) : isCurrent ? (
-                        <RotateCcw className="w-6 h-6 animate-spin" />
-                      ) : (
-                        <span className="font-bold text-base sm:text-lg tabular-nums">{st.id}</span>
-                      )}
-                    </div>
-                    <span
-                      className={`text-[10px] sm:text-xs font-bold text-center leading-tight ${
-                        isCurrent ? 'text-amber-300' : isDone ? 'text-emerald-300' : 'text-white/60'
-                      }`}
-                    >
-                      {st.title}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+        <div className="mt-8 w-[230px] sm:w-[307px] md:w-[358px] k-enter k-d3">
+          <div
+            role="progressbar"
+            aria-label={PAPER_JAM_SCRIPT.statuses[statusIndex].text}
+            className="h-[11px] bg-black/30 rounded-full overflow-hidden shadow-inner"
+          >
+            <div
+              className="k-jam-bar h-full w-full origin-left rounded-full bg-gradient-to-r from-teal-200 via-teal-300 to-white"
+              style={{
+                transform: `scaleX(${filling ? 1 : 0})`,
+                transition: `transform ${JAM_RECOVERY_MS}ms cubic-bezier(0.33, 1, 0.68, 1)`,
+              }}
+            />
           </div>
+          {/* Status: stacked lines cross-fade in place */}
+          <div className="relative mt-3 h-6" aria-live="polite">
+            {PAPER_JAM_SCRIPT.statuses.map((st, i) => (
+              <p
+                key={st.text}
+                className={`absolute inset-0 text-teal-100 text-sm sm:text-base font-medium transition-opacity duration-500 ${
+                  i === statusIndex ? 'opacity-100' : 'opacity-0'
+                }`}
+                aria-hidden={i !== statusIndex}
+              >
+                {st.text}
+              </p>
+            ))}
+          </div>
+        </div>
 
-          {/* What's happening right now, in a sentence */}
-          <p className="mt-3 text-center text-xs sm:text-sm text-teal-100/90 min-h-[2.5rem] px-2">
-            {steps[Math.min(activeStep, steps.length) - 1]?.desc}
-          </p>
+        {/* Secondary help, available from the start; fixed height so the
+            confirmation swap doesn't nudge the centred group */}
+        <div className="mt-4 h-10 flex items-center justify-center">
+          {staffCalled ? (
+            <p className="flex items-center gap-2 text-white text-sm sm:text-base font-medium k-enter" role="status">
+              <CheckCircle2 className="w-4 h-4 text-teal-200" />
+              {PAPER_JAM_SCRIPT.staffOnTheWay}
+            </p>
+          ) : (
+            <button
+              onClick={() => setStaffCalled(true)}
+              className="px-4 py-2 rounded-xl text-white/85 hover:text-white hover:bg-white/10 text-sm sm:text-base font-medium underline underline-offset-4 decoration-white/40 transition active:scale-[0.97]"
+            >
+              {PAPER_JAM_SCRIPT.callStaff}
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Footer & Skip Option */}
-      <div className="w-full flex items-center justify-between pt-2 text-xs text-white/70">
-        <span className="flex items-center gap-1.5">
-          <Wrench className="w-3.5 h-3.5 text-teal-300" />
-          <span>{PAPER_JAM_SCRIPT.footer}</span>
-        </span>
-
-        {onResolved && (
-          <button
-            onClick={onResolved}
-            className="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-medium transition active:scale-95"
-          >
-            Fast-forward to Ready
-          </button>
-        )}
-      </div>
+      {/* Dev skip for the presentation (Dev mode only) */}
+      {showDevSkip && onResolved && (
+        <button
+          onClick={onResolved}
+          className="absolute bottom-6 right-6 sm:bottom-8 sm:right-8 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-medium transition active:scale-95"
+        >
+          {PAPER_JAM_SCRIPT.skipButton}
+        </button>
+      )}
     </div>
   );
 };
