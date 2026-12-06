@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Camera, ArrowLeft, ArrowRight, CameraOff } from 'lucide-react';
+import { Camera, ArrowLeft, ArrowRight, CameraOff, RotateCcw } from 'lucide-react';
 
 interface CameraViewProps {
   onPhotoSubmitted: (dataUrl: string) => void;
@@ -36,6 +36,8 @@ export const CameraView: React.FC<CameraViewProps> = ({
   const [capturedPhotos, setCapturedPhotos] = useState<string[]>([]);
   const [lastShotFlash, setLastShotFlash] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
+
+  const MAX_PHOTOS = 3;
 
   const lastUUIDRef = useRef<string | undefined>(cameraUUID);
   const animFrameRef = useRef<number | null>(null);
@@ -253,7 +255,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
   // 3-second countdown, then capture. The digit + its ring are re-keyed each
   // second, so the sweep restarts for every count: 3 sweeps, one per second.
   const triggerCountdownAndCapture = useCallback(() => {
-    if (countdown !== null || isCapturing) return;
+    if (countdown !== null || isCapturing || capturedPhotos.length >= MAX_PHOTOS) return;
 
     setCountdown(3);
     const interval = setInterval(() => {
@@ -283,6 +285,10 @@ export const CameraView: React.FC<CameraViewProps> = ({
     }
   };
 
+  const handleRetakeLast = () => {
+    setCapturedPhotos((prev) => prev.slice(0, -1));
+  };
+
   const handleCancel = () => {
     stopCamera();
     onCancel?.();
@@ -291,94 +297,89 @@ export const CameraView: React.FC<CameraViewProps> = ({
   const isAnimating = countdown !== null || isCapturing;
 
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-center gap-6 sm:gap-8 bg-brand overflow-hidden select-none px-4">
+    <div className="relative w-full h-full flex flex-col lg:flex-row items-center justify-center gap-5 lg:gap-8 bg-brand overflow-hidden select-none px-4 py-4">
       <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
 
-      {/* Centered camera window — small video-call frame, white outline */}
-      <div className="relative h-[min(58dvh,500px)] aspect-[4/3] max-w-[94%] rounded-2xl overflow-hidden border-4 border-white shadow-2xl bg-ground-deep k-enter k-d1">
-        <video
-          ref={(el) => {
-            videoRef.current = el;
-            if (el && streamRef.current) {
-              el.srcObject = streamRef.current;
-              el.play().catch(() => {});
-            }
-          }}
-          autoPlay
-          playsInline
-          muted
-          className={`w-full h-full object-cover transform -scale-x-100 ${
-            hasPermission ? 'block' : 'hidden'
+      {/* Left: camera window + controls */}
+      <div className="flex flex-col items-center gap-5 min-w-0 k-enter k-d1">
+        <div
+          className={`relative h-[min(46dvh,400px)] lg:h-[min(52dvh,460px)] aspect-[4/3] max-w-full rounded-2xl overflow-hidden border-4 shadow-2xl bg-ground-deep transition-all duration-150 ${
+            countdown !== null
+              ? 'border-amber-400 ring-8 ring-amber-300/60'
+              : 'border-white'
           }`}
-        />
+        >
+          <video
+            ref={(el) => {
+              videoRef.current = el;
+              if (el && streamRef.current) {
+                el.srcObject = streamRef.current;
+                el.play().catch(() => {});
+              }
+            }}
+            autoPlay
+            playsInline
+            muted
+            className={`w-full h-full object-cover transform -scale-x-100 ${
+              hasPermission ? 'block' : 'hidden'
+            }`}
+          />
 
-        {!hasPermission && (
-          <canvas ref={simCanvasRef} className="w-full h-full object-cover" aria-label="Simulated camera preview" />
-        )}
+          {!hasPermission && (
+            <canvas ref={simCanvasRef} className="w-full h-full object-cover" aria-label="Simulated camera preview" />
+          )}
 
-        {/* LIVE chip on the preview frame */}
-        {cameraError && !hasPermission ? (
-          <div className="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-brand-deep border border-teal-800/80 text-teal-100 text-[10px] sm:text-xs font-semibold flex items-center gap-1.5 shadow-lg">
-            <CameraOff className="w-3.5 h-3.5 text-amber-300" />
-            <span>Simulated viewfinder</span>
-          </div>
-        ) : (
-          <div className="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-ground-deep text-white text-[10px] sm:text-xs font-bold flex items-center gap-1.5 shadow-lg">
-            <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-            <span>LIVE</span>
-          </div>
-        )}
+          {cameraError && !hasPermission ? (
+            <div className="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-brand-deep border border-teal-800/80 text-teal-100 text-[10px] sm:text-xs font-semibold flex items-center gap-1.5 shadow-lg">
+              <CameraOff className="w-3.5 h-3.5 text-amber-300" />
+              <span>Simulated viewfinder</span>
+            </div>
+          ) : (
+            <div className="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-ground-deep text-white text-[10px] sm:text-xs font-bold flex items-center gap-1.5 shadow-lg">
+              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+              <span>LIVE</span>
+            </div>
+          )}
 
-        {/* Framing crosshair */}
-        <div className="absolute inset-4 pointer-events-none border border-white/15 rounded-xl flex items-center justify-center">
-          <div className="w-10 h-10 border border-teal-400/40 rounded-full flex items-center justify-center">
-            <div className="w-1.5 h-1.5 bg-teal-400 rounded-full animate-ping" />
-          </div>
-        </div>
-
-        {/* Shutter flash */}
-        {lastShotFlash && (
-          <div className="absolute inset-0 bg-white z-40 pointer-events-none k-flash" />
-        )}
-
-        {/* Countdown overlay: digit in a per-second sweep ring */}
-        {countdown !== null && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/50">
-            <div key={countdown} className="relative flex items-center justify-center">
-              <svg
-                className="absolute w-36 h-36 -rotate-90"
-                viewBox="0 0 160 160"
-                aria-hidden="true"
-              >
-                <circle
-                  cx="80" cy="80" r="70" fill="none"
-                  stroke="currentColor" strokeWidth="6" className="text-white/20"
-                />
-                <circle
-                  cx="80" cy="80" r="70" fill="none"
-                  stroke="currentColor" strokeWidth="6" strokeLinecap="round"
-                  strokeDasharray="440" strokeDashoffset="440"
-                  className="k-ring text-teal-400"
-                />
-              </svg>
-              <span className="relative text-8xl font-black text-white drop-shadow-[0_4px_20px_var(--color-scrim)] tabular-nums k-pop">
-                {countdown}
-              </span>
+          <div className="absolute inset-4 pointer-events-none border border-white/15 rounded-xl flex items-center justify-center">
+            <div className="w-10 h-10 border border-teal-400/40 rounded-full flex items-center justify-center">
+              <div className="w-1.5 h-1.5 bg-teal-400 rounded-full animate-ping" />
             </div>
           </div>
-        )}
-      </div>
 
-      {/* Encouragement line once a shot exists */}
-      <div className="h-5 -mt-2 sm:-mt-3 text-white/85 text-xs sm:text-sm font-medium k-enter">
-        {capturedPhotos.length === 0
-          ? 'Ready when you are. Press the shutter!'
-          : 'Saved! Take a few more, or tap Next to choose your favourite.'}
-      </div>
+          {lastShotFlash && (
+            <div className="absolute inset-0 bg-white z-40 pointer-events-none k-flash" />
+          )}
 
-      {/* Control bar: Back · Shutter · Next */}
-      <div className="w-full max-w-2xl grid grid-cols-3 items-center k-enter k-d2">
-        <div className="justify-self-start">
+          {countdown !== null && (
+            <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/50">
+              <div key={countdown} className="relative flex items-center justify-center">
+                <svg
+                  className="absolute w-36 h-36 -rotate-90"
+                  viewBox="0 0 160 160"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="80" cy="80" r="70" fill="none"
+                    stroke="currentColor" strokeWidth="6" className="text-white/20"
+                  />
+                  <circle
+                    cx="80" cy="80" r="70" fill="none"
+                    stroke="currentColor" strokeWidth="6" strokeLinecap="round"
+                    strokeDasharray="440" strokeDashoffset="440"
+                    className="k-ring text-teal-400"
+                  />
+                </svg>
+                <span className="relative text-8xl font-black text-white drop-shadow-[0_4px_20px_var(--color-scrim)] tabular-nums k-pop">
+                  {countdown}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Control row: Back - central shutter */}
+        <div className="flex items-center gap-12 sm:gap-16 k-enter k-d2">
           <button
             onClick={handleCancel}
             disabled={isAnimating}
@@ -387,33 +388,88 @@ export const CameraView: React.FC<CameraViewProps> = ({
             <ArrowLeft className="w-4 h-4" />
             <span>Back</span>
           </button>
-        </div>
 
-        <div className="justify-self-center">
           <button
             onClick={triggerCountdownAndCapture}
-            disabled={isAnimating}
+            disabled={isAnimating || capturedPhotos.length >= MAX_PHOTOS}
             aria-label="Take photo (3-second timer)"
             className="group relative w-16 h-16 sm:w-20 sm:h-20 rounded-full border-4 border-white bg-white/20 hover:bg-white/40 active:scale-90 transition-[transform,background-color] flex items-center justify-center shadow-2xl disabled:opacity-50 disabled:active:scale-100"
           >
             <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-white transition-transform group-hover:scale-90 group-active:scale-75 shadow" />
           </button>
-        </div>
 
-        <div className="justify-self-end">
-          <button
-            onClick={handleFinish}
-            disabled={capturedPhotos.length === 0 || isAnimating}
-            className="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-white text-brand text-xs sm:text-sm font-bold hover:bg-white/95 active:scale-[0.97] transition shadow-lg disabled:opacity-50 disabled:hover:bg-white"
-          >
-            <span className="tabular-nums">
-              Next{capturedPhotos.length > 1 ? ` (${capturedPhotos.length})` : ''}
-            </span>
-            <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-          </button>
+          <div className="w-[76px]" aria-hidden="true" />
         </div>
       </div>
 
+      {/* Right: shot-tray card */}
+      <div className="w-full max-w-[300px] rounded-3xl bg-white/95 p-5 shadow-2xl flex flex-col gap-4 k-enter k-d2">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-extrabold text-brand-deep">Smile!</h1>
+          <span className="font-mono-tabular rounded-xl bg-brand/10 px-3 py-1.5 text-sm font-extrabold text-brand tabular-nums">
+            {capturedPhotos.length}/{MAX_PHOTOS}
+          </span>
+        </div>
+
+        {/* Polaroid shot tray */}
+        <div className="grid grid-cols-3 gap-2.5">
+          {[0, 1, 2].map((idx) => {
+            const shot = capturedPhotos[idx];
+            return (
+              <div
+                key={idx}
+                className={`flex aspect-[4/4.5] flex-col overflow-hidden rounded-xl border-2 p-1.5 ${
+                  shot
+                    ? 'border-brand bg-white shadow-sm'
+                    : 'border-dashed border-teal-700/40 bg-brand/5'
+                }`}
+              >
+                {shot ? (
+                  <img
+                    src={shot}
+                    alt={'Shot ' + (idx + 1)}
+                    className="h-full w-full rounded-lg object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-lg font-bold text-teal-700/50 tabular-nums">
+                    {idx + 1}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <p className="text-sm font-semibold text-brand/80">
+          {capturedPhotos.length === 0
+            ? 'Ready when you are. Press the shutter!'
+            : capturedPhotos.length >= MAX_PHOTOS
+            ? 'All 3 shots ready — pick your favourite!'
+            : 'Saved! Take a few more, or tap Next.'}
+        </p>
+
+        <div className="flex flex-col gap-2.5">
+          <button
+            onClick={handleRetakeLast}
+            disabled={capturedPhotos.length === 0 || isAnimating}
+            className="flex min-h-[54px] items-center justify-center gap-2 rounded-2xl border-2 border-teal-800/25 bg-brand/5 px-4 py-2.5 text-sm font-bold text-brand-deep transition-colors hover:bg-brand/10 disabled:opacity-45"
+          >
+            <RotateCcw className="h-4 w-4 shrink-0" />
+            <span>Retake last</span>
+          </button>
+
+          <button
+            onClick={handleFinish}
+            disabled={capturedPhotos.length === 0 || isAnimating}
+            className="flex min-h-[64px] items-center justify-center gap-3 rounded-2xl bg-brand px-6 py-4 text-lg font-extrabold text-white shadow-md transition-transform active:scale-[0.98] hover:bg-brand-dark disabled:opacity-50"
+          >
+            <span className="tabular-nums">
+              Next{capturedPhotos.length > 1 ? ' (' + capturedPhotos.length + ')' : ''}
+            </span>
+            <ArrowRight className="w-5 h-5 shrink-0" />
+          </button>
+        </div>
+      </div>
     </div>
   );
 };
