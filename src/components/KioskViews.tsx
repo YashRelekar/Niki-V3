@@ -578,7 +578,7 @@ export const PaperJamRecoveryView: React.FC<
               className="k-jam-bar h-full w-full origin-left rounded-full bg-gradient-to-r from-teal-200 via-teal-300 to-white"
               style={{
                 transform: `scaleX(${filling ? 1 : 0})`,
-                transition: `transform ${JAM_RECOVERY_MS}ms cubic-bezier(0.33, 1, 0.68, 1)`,
+                transition: `transform ${JAM_RECOVERY_MS}ms cubic-bezier(0.45, 0, 0.55, 1)`, // ease-in-out
               }}
             />
           </div>
