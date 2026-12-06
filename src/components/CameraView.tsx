@@ -374,16 +374,27 @@ export const CameraView: React.FC<CameraViewProps> = ({
           )}
         </div>
 
-        {/* Control row: central shutter, centered to the window's width */}
-        <div className="flex w-full items-center justify-center gap-12 sm:gap-16 k-enter k-d2">
+        {/* Pill control bar: Back · shutter, spans the window's width */}
+        <div className="flex w-full items-center justify-between rounded-full border border-teal-800/40 bg-brand-deep/90 p-2 pl-3 shadow-lg k-enter k-d2">
+          <button
+            onClick={handleCancel}
+            disabled={isAnimating}
+            className="flex items-center gap-2 rounded-full px-4 py-2.5 text-teal-100 text-sm font-semibold hover:bg-white/10 active:scale-[0.97] transition disabled:opacity-50"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back</span>
+          </button>
+
           <button
             onClick={triggerCountdownAndCapture}
             disabled={isAnimating || capturedPhotos.length >= MAX_PHOTOS}
             aria-label="Take photo (3-second timer)"
-            className="group relative w-16 h-16 sm:w-20 sm:h-20 rounded-full border-4 border-white bg-white/20 hover:bg-white/40 active:scale-90 transition-[transform,background-color] flex items-center justify-center shadow-2xl disabled:opacity-50 disabled:active:scale-100"
+            className="group relative w-14 h-14 rounded-full border-4 border-white bg-white/20 hover:bg-white/40 active:scale-90 transition-[transform,background-color] flex items-center justify-center shadow-xl disabled:opacity-50 disabled:active:scale-100"
           >
-            <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-white transition-transform group-hover:scale-90 group-active:scale-75 shadow" />
+            <div className="w-8 h-8 rounded-full bg-white transition-transform group-hover:scale-90 group-active:scale-75" />
           </button>
+
+          <div className="w-[76px]" aria-hidden="true" />
         </div>
       </div>
 
