@@ -375,11 +375,11 @@ export const CameraView: React.FC<CameraViewProps> = ({
         </div>
 
         {/* Pill control bar: Back · shutter, spans the window's width */}
-        <div className="flex w-full items-center justify-between rounded-full border border-teal-800/40 bg-brand-deep/90 p-2 pl-3 shadow-lg k-enter k-d2">
+        <div className="flex w-full items-center justify-between rounded-2xl border border-teal-800/40 bg-brand-deep/90 p-2 pl-2.5 shadow-lg k-enter k-d2">
           <button
             onClick={handleCancel}
             disabled={isAnimating}
-            className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-5 py-2.5 text-teal-100 text-sm font-semibold hover:bg-white/20 active:scale-[0.97] transition disabled:opacity-50"
+            className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-5 py-3 text-teal-100 text-sm font-semibold hover:bg-white/20 active:scale-[0.97] transition disabled:opacity-50"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back</span>
@@ -448,7 +448,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
           <button
             onClick={handleRetakeLast}
             disabled={capturedPhotos.length === 0 || isAnimating}
-            className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-teal-800/25 bg-brand/5 px-4 py-2.5 text-sm font-bold text-brand-deep transition-colors hover:bg-brand/10 disabled:opacity-45"
+            className="flex min-h-[68px] w-full items-center justify-center gap-2.5 rounded-2xl border-2 border-teal-800/25 bg-brand/5 px-4 py-3.5 text-base font-bold text-brand-deep transition-colors hover:bg-brand/10 disabled:opacity-45"
           >
             <RotateCcw className="h-4 w-4 shrink-0" />
             <span>Retake last</span>
@@ -457,7 +457,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
           <button
             onClick={handleFinish}
             disabled={capturedPhotos.length === 0 || isAnimating}
-            className="flex min-h-[64px] items-center justify-center gap-3 rounded-2xl bg-brand px-6 py-4 text-lg font-extrabold text-white shadow-md transition-transform active:scale-[0.98] hover:bg-brand-dark disabled:opacity-50"
+            className="flex min-h-[80px] items-center justify-center gap-3 rounded-2xl bg-brand px-6 py-4 text-xl font-extrabold text-white shadow-md transition-transform active:scale-[0.98] hover:bg-brand-dark disabled:opacity-50"
           >
             <span className="tabular-nums">
               Next{capturedPhotos.length > 1 ? ' (' + capturedPhotos.length + ')' : ''}
