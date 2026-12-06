@@ -18,7 +18,6 @@ import { NikiSpeechService } from '../services/tts';
 import {
   IDLE_SCRIPT,
   PRESENCE_SCRIPT,
-  INVITE_SCRIPT,
   PRINTING_MONOLOGUE_LINES,
   PRINTING_STAGE_SCRIPT,
   PRINT_SUCCESS_SCRIPT,
@@ -72,74 +71,6 @@ export const InitialView: React.FC<ViewProps & { onApproach?: () => void }> = ({
       <div className="mt-8 flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand-deep border border-teal-800/80 text-teal-100 text-xs sm:text-sm shadow-lg k-enter k-d3">
         <Sparkles className="w-4 h-4 text-teal-300" />
         <span>{PRESENCE_SCRIPT.cta}</span>
-      </div>
-    </div>
-  );
-};
-
-// 3. INVITE VIEW matching InviteView.swift
-interface InviteViewProps extends ViewProps {
-  name: string;
-  welcomeText: string;
-  primaryActionTitle?: string;
-  secondaryActionTitle?: string;
-  onPrimaryAction: () => void;
-  onSecondaryAction?: () => void;
-}
-
-export const InviteView: React.FC<InviteViewProps> = ({
-  name,
-  welcomeText,
-  primaryActionTitle = INVITE_SCRIPT.primaryButton,
-  secondaryActionTitle = INVITE_SCRIPT.secondaryButton,
-  onPrimaryAction,
-  onSecondaryAction,
-  deviceIdiom = 'pad',
-}) => {
-  const [loadingNext, setLoadingNext] = useState(false);
-
-  const handleStart = () => {
-    setLoadingNext(true);
-    onPrimaryAction();
-  };
-
-  return (
-    <div
-      className={`w-full h-full flex flex-col justify-between select-none p-6 sm:p-8 md:p-10 lg:p-12 overflow-hidden ${
-        loadingNext ? 'opacity-30 pointer-events-none' : 'opacity-100'
-      }`}
-    >
-      {/* Top Text Section with scaled, proportional typography */}
-      <div className="space-y-3 sm:space-y-4 max-w-4xl">
-        <h1 className="font-bold whitespace-pre-line leading-tight text-2xl sm:text-3xl md:text-4xl lg:text-[42px] drop-shadow-sm k-enter">
-          <ScrambleText text={welcomeText} />
-        </h1>
-
-        <h2 className="font-normal text-white/90 whitespace-pre-line leading-snug text-lg sm:text-xl md:text-2xl lg:text-[28px] k-enter k-d2">
-          <ScrambleText text={INVITE_SCRIPT.welcomeSub} delay={160} />
-        </h2>
-      </div>
-
-      {/* Primary Action Button (Centered with comfortable sizing) */}
-      <div className="w-full flex flex-col items-center justify-center my-auto py-4 k-enter k-d3">
-        <button
-          onClick={handleStart}
-          disabled={loadingNext}
-          className="w-full max-w-sm sm:max-w-md min-h-[76px] py-4 px-8 rounded-2xl bg-white text-brand font-bold text-center tracking-wide shadow-2xl hover:bg-white/95 active:scale-[0.97] transition-[transform,background-color] flex items-center justify-center gap-3 text-lg sm:text-xl md:text-2xl"
-        >
-          <span>{primaryActionTitle}</span>
-          <ArrowRight className="w-6 h-6 stroke-[2.5]" />
-        </button>
-      </div>
-
-      {/* Footer Secondary Action */}
-      <div className="flex justify-end pt-2 k-enter k-d4">
-        <button
-          onClick={onSecondaryAction}
-          className="text-white/70 hover:text-white text-sm sm:text-base font-medium underline underline-offset-4 transition"
-        >
-          {secondaryActionTitle}
-        </button>
       </div>
     </div>
   );

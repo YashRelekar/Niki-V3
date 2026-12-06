@@ -22,20 +22,6 @@ export const PRESENCE_SCRIPT = {
   cta: 'Step forward or tap to interact',
 } as const;
 
-/** 3. WAIT_FOR_USER_ENGAGEMENT — greeting + invitation card. */
-export const INVITE_SCRIPT = {
-  /** `${demoName}` is replaced with the configured demo name at render time. */
-  welcomeText: "The weather looks great today, ${demoName}!\nWouldn't you want to take a picture?",
-  welcomeSub: "Welcome!\nTake a photo with me!",
-  primaryButton: "Let's start!",
-  secondaryButton: 'No thanks',
-} as const;
-
-/** Builds the finalized invite greeting for a given demo name. */
-export function buildInviteWelcome(demoName: string = DEFAULT_DEMO_NAME): string {
-  return INVITE_SCRIPT.welcomeText.replace(/\$\{demoName\}/g, demoName);
-}
-
 /** 6. PRINT_PHOTO — Niki's technology monologue, pre-split into lines. */
 export const PRINTING_MONOLOGUE_LINES: string[] = [
   "Hi! I'm Niki, your friendly little robot.",

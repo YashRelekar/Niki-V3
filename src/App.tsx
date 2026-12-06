@@ -7,7 +7,6 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { backendService } from './services/backend';
 import { localStore } from './services/storage';
 import { NikiSpeechService } from './services/tts';
-import { buildInviteWelcome } from './data/scripts';
 import { BackendStatePayload, KioskStateType } from './types';
 
 // Components
@@ -16,7 +15,6 @@ import { CameraView } from './components/CameraView';
 import {
   IdleView,
   InitialView,
-  InviteView,
   ImageSelectionView,
   PrintingView,
   PaperJamRecoveryView,
@@ -120,16 +118,6 @@ export default function App() {
     backendService.transitionKioskState('DETECT_PRESENCE');
   };
 
-  const handlePrimaryInvite = () => {
-    // Re-prime the speech context on a primary CTA tap (autoplay policy safety)
-    NikiSpeechService.shared.unlock();
-    backendService.handleUserInput('yes');
-  };
-
-  const handleSecondaryInvite = () => {
-    backendService.handleUserInput('no');
-  };
-
   const handleSelectPhoto = async (index: number) => {
     await backendService.handleUserInput(String(index));
     await refreshPhotoCount();
@@ -167,9 +155,8 @@ export default function App() {
   const handleConsentAgree = () => {
     setFlowGate('none');
     NikiSpeechService.shared.unlock();
-    // Advance to the invite screen; the invite's primary CTA sends the
-    // 'yes' user input that starts capture (same as the old walk-up path).
-    backendService.transitionKioskState('WAIT_FOR_USER_ENGAGEMENT');
+    // Consent accepted → straight into the camera (invite page removed)
+    backendService.transitionKioskState('CAPTURE_PHOTOS');
   };
   const handleConsentDecline = () => {
     setFlowGate('none');
@@ -195,18 +182,6 @@ export default function App() {
           />
         );
       case 'WAIT_FOR_USER_ENGAGEMENT':
-        return (
-          <InviteView
-            deviceIdiom="pad"
-            name={localStore.getSettings().demoName || 'Candbot'}
-            welcomeText={
-              backendState.niki_ui_state?.text ||
-              buildInviteWelcome(localStore.getSettings().demoName || 'Candbot')
-            }
-            onPrimaryAction={handlePrimaryInvite}
-            onSecondaryAction={handleSecondaryInvite}
-          />
-        );
       case 'CAPTURE_PHOTOS':
         return (
           <CameraView
@@ -216,8 +191,8 @@ export default function App() {
               backendService.transitionKioskState('WAIT_FOR_USER_CHOOSE_PHOTO')
             }
             onCancel={() =>
-              // Cancel 0.5-ways back: return to the invite, not the sleeping kiosk
-              backendService.transitionKioskState('WAIT_FOR_USER_ENGAGEMENT')
+              // Cancel restarts the welcome flow at the presence greeting
+              backendService.transitionKioskState('DETECT_PRESENCE')
             }
           />
         );

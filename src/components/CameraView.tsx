@@ -36,7 +36,6 @@ export const CameraView: React.FC<CameraViewProps> = ({
   const [capturedPhotos, setCapturedPhotos] = useState<string[]>([]);
   const [lastShotFlash, setLastShotFlash] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
-  const [showInstructions, setShowInstructions] = useState(true);
 
   const lastUUIDRef = useRef<string | undefined>(cameraUUID);
   const animFrameRef = useRef<number | null>(null);
@@ -415,40 +414,6 @@ export const CameraView: React.FC<CameraViewProps> = ({
         </div>
       </div>
 
-      {/* Instruction modal — explains the pose timer, dismissible */}
-      {showInstructions && (
-        <div className="absolute inset-0 z-[60] flex items-center justify-center bg-ground/95 p-6">
-          <div className="w-full max-w-md bg-white rounded-2xl p-6 sm:p-8 shadow-2xl k-pop">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-11 h-11 rounded-full bg-brand flex items-center justify-center shrink-0">
-                <Camera className="w-5 h-5 text-white" />
-              </div>
-              <h2 className="text-xl sm:text-2xl font-bold text-brand-deep leading-tight">
-                How to take your photo
-              </h2>
-            </div>
-
-            <div className="space-y-3 text-brand-deep/90 text-sm sm:text-base leading-relaxed">
-              <p>
-                When you press the shutter, you’ll have{' '}
-                <strong>3 seconds</strong> to step back and get into position
-                for the shot.
-              </p>
-              <p>
-                Take as many photos as you like; you’ll{' '}
-                <strong>pick your favourite</strong> on the next screen.
-              </p>
-            </div>
-
-            <button
-              onClick={() => setShowInstructions(false)}
-              className="mt-6 w-full py-3.5 rounded-2xl bg-brand text-white font-bold text-base sm:text-lg hover:bg-brand-hover active:scale-[0.97] transition shadow-lg"
-            >
-              Understood
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
