@@ -646,11 +646,8 @@ export const PrintSuccessView: React.FC<
       <PartyPopper aria-hidden="true" className="w-12 h-12 sm:w-14 sm:h-14 mb-3 text-teal-100 k-pop" />
 
       {chosenPhoto && (
-        <div className="relative mb-4 w-48 h-36 sm:w-60 sm:h-44 rounded-2xl overflow-hidden border-4 border-white shadow-2xl p-1 bg-white k-enter k-d1">
-          <img src={chosenPhoto} alt="Souvenir photo" className="w-full h-full object-cover rounded-xl" />
-          <div className="absolute bottom-2 inset-x-2 bg-brand py-1 text-[11px] font-bold text-white rounded-lg shadow">
-            {PRINT_SUCCESS_SCRIPT.badge}
-          </div>
+        <div className="relative mb-4 w-48 h-36 sm:w-60 sm:h-44 rounded-2xl overflow-hidden border-4 border-white shadow-2xl bg-white k-enter k-d1">
+          <img src={chosenPhoto} alt="Souvenir photo" className="w-full h-full object-cover" />
         </div>
       )}
 
