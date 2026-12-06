@@ -265,10 +265,12 @@ export const PrintingView: React.FC<
     onPaperJam?: () => void;
     /** Open directly on the finished screen (PRINT_SUCCESS state), skipping the print animation. */
     startFinished?: boolean;
+    /** Show the "Skip to Finish" shortcut (Dev mode only). */
+    showDevSkip?: boolean;
     /** Deletes the session photos once printing finishes; the privacy line shows after it resolves. */
     onPrinted?: () => Promise<void>;
   }
-> = ({ deviceIdiom = 'pad', chosenPhoto, onDone, onPaperJam, startFinished = false, onPrinted }) => {
+> = ({ deviceIdiom = 'pad', chosenPhoto, onDone, onPaperJam, startFinished = false, showDevSkip = false, onPrinted }) => {
   const [progress, setProgress] = useState(startFinished ? 100 : 0);
   const [isFinished, setIsFinished] = useState(startFinished);
   const [autoAdvanceRemaining, setAutoAdvanceRemaining] = useState(FINISHED_AUTO_ADVANCE_S);
@@ -379,7 +381,7 @@ export const PrintingView: React.FC<
                 </p>
               </div>
 
-              {onDone && (
+              {onDone && showDevSkip && (
                 <button
                   onClick={(e) => {
                     e.stopPropagation();

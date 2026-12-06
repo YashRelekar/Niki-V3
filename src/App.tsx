@@ -231,6 +231,7 @@ export default function App() {
           <PrintingView
             deviceIdiom="pad"
             chosenPhoto={backendState.niki_ui_state?.chosenPhoto}
+            showDevSkip={previewMode === 'dev'}
             onPrinted={handlePrinted}
             onDone={() =>
               backendService.transitionKioskState('GOODBYE')
@@ -259,6 +260,7 @@ export default function App() {
             deviceIdiom="pad"
             chosenPhoto={backendState.niki_ui_state?.chosenPhoto}
             startFinished
+            showDevSkip={previewMode === 'dev'}
             onPrinted={handlePrinted}
             onDone={() =>
               backendService.transitionKioskState('GOODBYE')
