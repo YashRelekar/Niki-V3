@@ -125,7 +125,7 @@ export const InviteView: React.FC<InviteViewProps> = ({
         <button
           onClick={handleStart}
           disabled={loadingNext}
-          className="w-full max-w-xs sm:max-w-sm py-4 px-8 rounded-2xl bg-white text-brand font-bold text-center tracking-wide shadow-2xl hover:bg-white/95 active:scale-[0.97] transition-[transform,background-color] flex items-center justify-center gap-3 text-lg sm:text-xl md:text-2xl"
+          className="w-full max-w-sm sm:max-w-md min-h-[76px] py-4 px-8 rounded-2xl bg-white text-brand font-bold text-center tracking-wide shadow-2xl hover:bg-white/95 active:scale-[0.97] transition-[transform,background-color] flex items-center justify-center gap-3 text-lg sm:text-xl md:text-2xl"
         >
           <span>{primaryActionTitle}</span>
           <ArrowRight className="w-6 h-6 stroke-[2.5]" />
@@ -281,7 +281,7 @@ export const ImageSelectionView: React.FC<ImageSelectionViewProps> = ({
           <button
             onClick={handleSelect}
             disabled={photoURLs.length === 0 || loadingNext}
-            className="py-3 sm:py-3.5 px-6 sm:px-8 rounded-2xl font-bold transition shadow-xl bg-white text-brand hover:bg-white/95 active:scale-[0.97] text-base sm:text-lg md:text-xl flex items-center gap-2 disabled:opacity-50"
+            className="min-h-[64px] py-3 sm:py-3.5 px-6 sm:px-8 rounded-2xl font-bold transition shadow-xl bg-white text-brand hover:bg-white/95 active:scale-[0.97] text-base sm:text-lg md:text-xl flex items-center gap-2 disabled:opacity-50"
           >
             <Printer className="w-5 h-5 text-brand" />
             <span>Print Photo #<span className="tabular-nums">{selectedIndex + 1}</span></span>

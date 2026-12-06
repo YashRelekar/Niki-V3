@@ -1,11 +1,19 @@
 import React, { useEffect, useRef } from 'react';
 import { animate } from 'motion/react';
 
-interface AirplaneTransitionProps {
+/**
+ * PlaneTransition — full-screen side-profile airplane wipe between kiosk
+ * screens (adapted from Betsy's AirplaneTransition).
+ *
+ * A jade-gradient plane silhouette sweeps across the screen; the area behind
+ * its fuselage is an opaque Cathay-teal mask that reveals the incoming screen
+ * in its wake. Reduce Motion collapses it to a quick cross-fade.
+ */
+
+interface PlaneTransitionProps {
   transitionKey: number;
   reduceMotion: boolean;
   soundEnabled: boolean;
-  outgoingContent: React.ReactNode;
   onComplete: () => void;
 }
 
@@ -59,11 +67,10 @@ function playSoftWhoosh() {
   }
 }
 
-export const AirplaneTransition: React.FC<AirplaneTransitionProps> = ({
+export const PlaneTransition: React.FC<PlaneTransitionProps> = ({
   transitionKey,
   reduceMotion,
   soundEnabled,
-  outgoingContent,
   onComplete,
 }) => {
   const maskLayerRef = useRef<HTMLDivElement | null>(null);
@@ -157,11 +164,9 @@ export const AirplaneTransition: React.FC<AirplaneTransitionProps> = ({
     return (
       <div
         ref={fadeLayerRef}
-        className="pointer-events-none absolute inset-0 z-40"
+        className="pointer-events-none absolute inset-0 z-40 bg-[#006564]"
         aria-hidden="true"
-      >
-        {outgoingContent}
-      </div>
+      />
     );
   }
 
@@ -170,13 +175,11 @@ export const AirplaneTransition: React.FC<AirplaneTransitionProps> = ({
       className="pointer-events-none absolute inset-0 z-40 overflow-hidden"
       aria-hidden="true"
     >
-      {/* Stationary Outgoing Screen clipped along the plane's curved silhouette */}
+      {/* Opaque Cathay-teal mask clipped along the plane's curved silhouette */}
       <div
         ref={maskLayerRef}
-        className="pointer-events-none absolute inset-0 bg-[#e6f3f2]"
-      >
-        {outgoingContent}
-      </div>
+        className="pointer-events-none absolute inset-0 bg-[#013030]"
+      />
 
       {/* Soft Sky-Blended Gradient Airplane Silhouette + Faint Contrails */}
       <div
@@ -200,7 +203,7 @@ export const AirplaneTransition: React.FC<AirplaneTransitionProps> = ({
           }}
         />
 
-        {/* Atmospheric sky-jade gradient silhouette that blends smoothly into the sky backdrop */}
+        {/* Atmospheric sky-jade gradient silhouette */}
         <svg
           viewBox="0 0 1000 600"
           preserveAspectRatio="none"

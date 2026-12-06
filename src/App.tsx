@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { backendService } from './services/backend';
 import { localStore } from './services/storage';
 import { NikiSpeechService } from './services/tts';
@@ -25,7 +25,16 @@ import {
   ThinkingView,
 } from './components/KioskViews';
 import { DevToggle } from './components/DevToggle';
-import { KioskApp } from './kiosk/KioskApp';
+import { PlaneTransition } from './components/PlaneTransition';
+import {
+  KioskAccessibilityMenu,
+  KioskA11ySettings,
+} from './components/KioskAccessibilityMenu';
+import {
+  WelcomeChoiceView,
+  BookingView,
+  ConsentView,
+} from './components/WelcomeFlow';
 import { DevModeWorkspace } from './components/DevModeWorkspace';
 import { StorageManagerModal } from './components/StorageManagerModal';
 import { PWAInstallModal } from './components/PWAInstallModal';
@@ -49,6 +58,20 @@ export default function App() {
   const [showStorageModal, setShowStorageModal] = useState(false);
   const [showPWAModal, setShowPWAModal] = useState(false);
   const [showVoiceModal, setShowVoiceModal] = useState(false);
+
+  // Welcome-flow gate between presence detection and the invite:
+  // choice (walk-up vs booking) → booking keypad → consent → invite
+  const [flowGate, setFlowGate] = useState<'none' | 'choice' | 'booking' | 'consent'>('none');
+  const [bookingCode, setBookingCode] = useState<string | null>(null);
+
+  // Accessibility settings (Betsy-style chrome menu)
+  const [a11y, setA11y] = useState<KioskA11ySettings>(() => ({
+    lowerHeightMode: false,
+    voiceCuesEnabled: true,
+    reduceMotion:
+      typeof window !== 'undefined' &&
+      Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches),
+  }));
 
   // Subscribe to backend state engine
   useEffect(() => {
@@ -120,6 +143,38 @@ export default function App() {
   const currentKioskState: KioskStateType =
     backendState.niki_ui_state?.state || 'IDLE';
 
+  // Full-screen airplane wipe: every kiosk screen change triggers one pass
+  const [transitionKey, setTransitionKey] = useState(0);
+  const prevStateRef = useRef<KioskStateType>(currentKioskState);
+  useEffect(() => {
+    if (prevStateRef.current !== currentKioskState) {
+      prevStateRef.current = currentKioskState;
+      if (currentKioskState !== 'IDLE') setTransitionKey((k) => k + 1);
+    }
+  }, [currentKioskState]);
+
+  // Keep TTS in sync with the voice-cues accessibility toggle
+  useEffect(() => {
+    NikiSpeechService.shared.setEnabled(a11y.voiceCuesEnabled && isTtsEnabled);
+  }, [a11y.voiceCuesEnabled, isTtsEnabled]);
+
+  const handleToggleA11y = (key: keyof KioskA11ySettings) => {
+    setA11y((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  // Welcome-flow gate handlers
+  const handlePresenceApproach = () => setFlowGate('choice');
+  const handleConsentAgree = () => {
+    setFlowGate('none');
+    NikiSpeechService.shared.unlock();
+    backendService.handleUserInput('yes');
+  };
+  const handleConsentDecline = () => {
+    setFlowGate('none');
+    NikiSpeechService.shared.stop();
+    backendService.transitionKioskState('GOODBYE');
+  };
+
   // Render the current Kiosk screen
   const renderKioskContent = () => {
     switch (currentKioskState) {
@@ -134,9 +189,7 @@ export default function App() {
         return (
           <InitialView
             deviceIdiom="pad"
-            onApproach={() =>
-              backendService.transitionKioskState('WAIT_FOR_USER_ENGAGEMENT')
-            }
+            onApproach={handlePresenceApproach}
           />
         );
       case 'WAIT_FOR_USER_ENGAGEMENT':
@@ -239,17 +292,67 @@ export default function App() {
     // so it fills iPhone (notch/Dynamic Island), iPad, and Android edge-to-edge
     // when launched from the Home Screen.
     <div className="relative w-screen h-[100dvh] overflow-hidden bg-ground-deep flex flex-col select-none font-sans pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
-      {/* MODE 1: USER MODE — the Betsy kiosk experience (self-contained
-          state machine: idle → booking/walk-up → consent → invitation →
-          capture → selection → printing → finish, with staff maintenance,
-          4-language i18n, and accessibility options) */}
+      {/* MODE 1: USER MODE — clean flyer kiosk experience */}
       {previewMode === 'user' && (
         <>
           {/* Discreet corner Dev Mode toggle (staff only) */}
           <DevToggle onEnterDev={() => setPreviewMode('dev')} />
 
-          <div className="w-full flex-1 min-h-0">
-            <KioskApp />
+          <div className="relative w-full flex-1 min-h-0 overflow-hidden flex flex-col bg-brand">
+            {/* Cathay Canvas Meteor Shower Background */}
+            <MeteorBackground color="#ffffff" opacity={0.4} />
+
+            {/* Kiosk Content Overlay */}
+            <div
+              className={`relative z-10 w-full h-full flex flex-col ${
+                a11y.reduceMotion ? 'reduce-motion' : ''
+              }`}
+            >
+              <KioskAccessibilityMenu
+                settings={a11y}
+                onToggle={handleToggleA11y}
+              />
+
+              <div
+                className="w-full h-full flex flex-col transition-transform duration-300 ease-out"
+                style={
+                  a11y.lowerHeightMode
+                    ? { transform: 'translateY(11vh)' }
+                    : undefined
+                }
+              >
+                {flowGate === 'choice' && currentKioskState === 'DETECT_PRESENCE' ? (
+                  <WelcomeChoiceView
+                    onStart={() => setFlowGate('consent')}
+                    onBooking={() => setFlowGate('booking')}
+                  />
+                ) : flowGate === 'booking' && currentKioskState === 'DETECT_PRESENCE' ? (
+                  <BookingView
+                    onConfirm={(code) => {
+                      setBookingCode(code);
+                      setFlowGate('consent');
+                    }}
+                    onBack={() => setFlowGate('none')}
+                  />
+                ) : flowGate === 'consent' && currentKioskState === 'DETECT_PRESENCE' ? (
+                  <ConsentView
+                    bookingCode={bookingCode}
+                    onAgree={handleConsentAgree}
+                    onDecline={handleConsentDecline}
+                  />
+                ) : (
+                  renderKioskContent()
+                )}
+              </div>
+            </div>
+
+            {/* Full-screen airplane wipe on every screen change */}
+            <PlaneTransition
+              transitionKey={transitionKey}
+              reduceMotion={a11y.reduceMotion}
+              soundEnabled={a11y.voiceCuesEnabled}
+              onComplete={() => {}}
+            />
           </div>
         </>
       )}

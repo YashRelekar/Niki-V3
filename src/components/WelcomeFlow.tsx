@@ -1,0 +1,269 @@
+import React, { useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Camera,
+  CameraOff,
+  Check,
+  Delete,
+  Printer,
+  QrCode,
+  Sparkles,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { ScrambleText } from './ScrambleText';
+
+/**
+ * Welcome-flow gates inserted between presence detection and the invite:
+ * WelcomeChoiceView (walk-up vs booking) → BookingView (code keypad) →
+ * ConsentView (the giant "Before we start" card).
+ *
+ * All three follow the kiosk design system: solid Cathay-teal stage, white
+ * cards, teal primary CTAs, k-enter choreography, scramble headline.
+ */
+
+/* ── 1. Choice: walk-up or booking ── */
+
+export const WelcomeChoiceView: React.FC<{
+  onStart: () => void;
+  onBooking: () => void;
+}> = ({ onStart, onBooking }) => {
+  return (
+    <div className="w-full h-full flex flex-col items-center justify-center text-center px-6 select-none">
+      <h1 className="font-bold leading-tight drop-shadow-md text-3xl sm:text-4xl md:text-5xl lg:text-6xl k-enter">
+        <ScrambleText text="Welcome, flyer!" />
+      </h1>
+      <p className="mt-4 font-normal text-white/90 text-xl sm:text-2xl md:text-3xl k-enter k-d2">
+        <ScrambleText text="How would you like to board?" delay={140} />
+      </p>
+
+      <div className="mt-10 w-full max-w-md flex flex-col gap-4 k-enter k-d3">
+        {/* Primary: walk-up */}
+        <button
+          onClick={onStart}
+          className="flex min-h-[72px] w-full items-center justify-between gap-4 rounded-2xl bg-white px-7 py-4 text-left text-[#006564] shadow-2xl transition-transform active:scale-[0.98] hover:bg-white/95"
+        >
+          <span className="flex items-center gap-4">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#006564]/10">
+              <Camera className="h-6 w-6" />
+            </span>
+            <span>
+              <span className="block text-xl font-extrabold">Start</span>
+              <span className="block text-sm font-semibold text-[#006564]/70">
+                Free souvenir photo · No app needed
+              </span>
+            </span>
+          </span>
+          <ArrowRight className="h-6 w-6 shrink-0 stroke-[2.5]" />
+        </button>
+
+        {/* Secondary: booking code */}
+        <button
+          onClick={onBooking}
+          className="flex min-h-[60px] w-full items-center justify-between gap-4 rounded-2xl bg-[#013030] border border-teal-800/80 px-7 py-3.5 text-left text-teal-100 shadow-lg transition-transform active:scale-[0.98] hover:bg-[#02403c]"
+        >
+          <span className="flex items-center gap-4">
+            <QrCode className="h-6 w-6 text-teal-300 shrink-0" />
+            <span className="text-lg font-bold">I have a booking</span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 opacity-70" />
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/* ── 2. Booking code entry ── */
+
+const KEYPAD_KEYS = ['C', 'X', '2', '0', '6', '1', '3', '4', '5', '7', '8', '9'];
+
+export const BookingView: React.FC<{
+  onConfirm: (code: string) => void;
+  onBack: () => void;
+}> = ({ onConfirm, onBack }) => {
+  const [code, setCode] = useState('');
+  const [error, setError] = useState(false);
+
+  const press = (char: string) => {
+    setError(false);
+    setCode((prev) => (prev.length < 8 ? prev + char : prev));
+  };
+
+  const confirm = () => {
+    const clean = code.trim().toUpperCase();
+    if (!clean) {
+      setError(true);
+      return;
+    }
+    onConfirm(clean);
+  };
+
+  return (
+    <div className="w-full h-full flex flex-col items-center justify-center px-5 py-6 select-none overflow-y-auto">
+      <div className="w-full max-w-3xl rounded-3xl bg-white/95 p-6 sm:p-8 shadow-2xl k-enter">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#013030]">
+            <ScrambleText text="Cathay Booking" />
+          </h1>
+          <button
+            onClick={onBack}
+            className="flex min-h-[50px] items-center gap-2 rounded-2xl border border-teal-800/30 bg-[#f3f9f8] px-5 py-2.5 text-base font-bold text-[#013030] transition-colors hover:bg-[#e6f3f2]"
+          >
+            <ArrowLeft className="h-5 w-5 text-[#006564]" />
+            <span>Back</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+          {/* QR panel */}
+          <div className="flex flex-col items-center justify-between rounded-2xl border-2 border-dashed border-teal-700/40 bg-[#f3f9f8] p-5 text-center md:col-span-5">
+            <div className="my-auto flex flex-col items-center">
+              <div className="mb-3 flex h-28 w-28 items-center justify-center rounded-2xl border-2 border-[#006564] bg-white shadow-sm">
+                <QrCode className="h-16 w-16 text-[#006564]" />
+              </div>
+              <h2 className="text-lg font-extrabold text-[#013030]">
+                Scan app QR
+              </h2>
+            </div>
+            <button
+              onClick={() => onConfirm('CX2026')}
+              className="mt-4 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#006564] px-4 py-3 text-base font-bold text-white shadow-sm transition-transform active:scale-[0.98] hover:bg-[#005554]"
+            >
+              <Sparkles className="h-5 w-5" />
+              <span>Try demo code</span>
+            </button>
+          </div>
+
+          {/* Keypad panel */}
+          <div className="flex flex-col md:col-span-7">
+            <input
+              type="text"
+              aria-label="Booking code"
+              value={code}
+              onChange={(e) => {
+                setError(false);
+                setCode(e.target.value.toUpperCase().slice(0, 8));
+              }}
+              placeholder="Code (e.g. CX2026)"
+              className={`font-mono-tabular min-h-[56px] w-full rounded-2xl border-2 px-4 text-2xl font-bold tracking-widest text-[#013030] placeholder:text-base placeholder:tracking-normal placeholder:text-slate-400 focus:outline-none ${
+                error
+                  ? 'border-red-400 bg-red-50'
+                  : 'border-teal-800/30 bg-[#f3f9f8] focus:border-[#006564] focus:bg-white'
+              }`}
+            />
+            {error && (
+              <p className="mt-1.5 text-sm font-bold text-red-600">
+                Enter a code or scan QR.
+              </p>
+            )}
+
+            <div className="mt-4 grid grid-cols-3 gap-2.5">
+              {KEYPAD_KEYS.map((k) => (
+                <button
+                  key={k}
+                  onClick={() => press(k)}
+                  className="min-h-[56px] rounded-2xl border border-teal-800/20 bg-[#f3f9f8] font-mono-tabular text-xl font-bold text-[#013030] transition-transform active:scale-95 hover:bg-[#e6f3f2]"
+                >
+                  {k}
+                </button>
+              ))}
+              <button
+                onClick={() => {
+                  setError(false);
+                  setCode((prev) => prev.slice(0, -1));
+                }}
+                aria-label="Backspace"
+                className="min-h-[56px] rounded-2xl border border-teal-800/20 bg-[#f3f9f8] flex items-center justify-center transition-transform active:scale-95 hover:bg-[#e6f3f2]"
+              >
+                <Delete className="h-5 w-5 text-[#006564]" />
+              </button>
+            </div>
+
+            <button
+              onClick={confirm}
+              className="mt-4 flex min-h-[64px] w-full items-center justify-center gap-3 rounded-2xl bg-[#006564] px-8 py-4 text-xl font-extrabold text-white shadow-md transition-transform active:scale-[0.98] hover:bg-[#005554]"
+            >
+              <span>Continue</span>
+              <ArrowRight className="h-6 w-6 shrink-0" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ── 3. The giant "Before we start" consent card ── */
+
+export const ConsentView: React.FC<{
+  bookingCode: string | null;
+  onAgree: () => void;
+  onDecline: () => void;
+}> = ({ bookingCode, onAgree, onDecline }) => {
+  const points = [
+    { icon: CameraOff, title: 'Camera is OFF until Start' },
+    { icon: Printer, title: 'Used only for your print' },
+    { icon: Trash2, title: 'Deleted right after printing' },
+  ];
+
+  return (
+    <div className="w-full h-full flex flex-col items-center justify-center px-5 py-6 select-none">
+      <div className="w-full max-w-4xl rounded-3xl bg-white/95 p-6 sm:p-8 shadow-2xl k-enter">
+        <div className="mb-6">
+          {bookingCode && (
+            <p className="mb-1 text-sm font-extrabold text-[#006564]">
+              Booking {bookingCode}
+            </p>
+          )}
+          <h1 className="text-balance text-3xl font-extrabold tracking-tight text-[#013030] sm:text-4xl md:text-5xl">
+            <ScrambleText text="Before we start" />
+          </h1>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {points.map((p, i) => (
+            <div
+              key={p.title}
+              className={`flex flex-col items-start gap-3 rounded-2xl border border-teal-800/15 bg-[#f3f9f8] p-5 k-enter k-d${i + 1}`}
+            >
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#006564] shadow-sm">
+                <p.icon className="h-6 w-6" />
+              </div>
+              <p className="text-lg font-extrabold leading-snug text-[#013030]">
+                {p.title}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-7 flex flex-col-reverse items-stretch justify-between gap-3 sm:flex-row sm:items-center k-enter k-d3">
+          <button
+            onClick={onDecline}
+            className="flex min-h-[60px] items-center justify-center gap-2 rounded-2xl border-2 border-slate-300 bg-white px-6 py-3.5 text-lg font-bold text-slate-700 transition-colors hover:bg-slate-100"
+          >
+            <X className="h-5 w-5" />
+            <span>No thanks</span>
+          </button>
+
+          <button
+            onClick={onAgree}
+            className="flex min-h-[72px] flex-1 items-center justify-center gap-3 rounded-2xl bg-[#006564] px-8 py-4 text-xl font-extrabold text-white shadow-md transition-transform active:scale-[0.98] hover:bg-[#005554] sm:max-w-md"
+          >
+            <span>Agree & Start</span>
+            <ArrowRight className="h-6 w-6 shrink-0" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ── Small shared piece: checked state row (kept for future use) ── */
+
+export const ConsentCheckRow: React.FC<{ label: string }> = ({ label }) => (
+  <div className="flex items-center gap-2 text-sm font-semibold text-[#013030]/80">
+    <Check className="h-4 w-4 text-[#006564]" />
+    <span>{label}</span>
+  </div>
+);
