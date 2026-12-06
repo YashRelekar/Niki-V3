@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { animate } from 'motion/react';
 
 /**
@@ -78,6 +78,12 @@ export const PlaneTransition: React.FC<PlaneTransitionProps> = ({
   const fadeLayerRef = useRef<HTMLDivElement | null>(null);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
+  // Unmount after the sweep so the contrails don't linger on screen
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    setDone(false);
+  }, [transitionKey]);
 
   useEffect(() => {
     if (transitionKey === 0) return;
@@ -98,6 +104,7 @@ export const PlaneTransition: React.FC<PlaneTransitionProps> = ({
           }
         },
         onComplete: () => {
+          setDone(true);
           onCompleteRef.current();
         },
       });
@@ -151,6 +158,7 @@ export const PlaneTransition: React.FC<PlaneTransitionProps> = ({
       ease: [0.28, 0.08, 0.24, 1],
       onUpdate: updateFrame,
       onComplete: () => {
+        setDone(true);
         onCompleteRef.current();
       },
     });
@@ -158,7 +166,7 @@ export const PlaneTransition: React.FC<PlaneTransitionProps> = ({
     return () => controls.stop();
   }, [transitionKey, reduceMotion, soundEnabled]);
 
-  if (transitionKey === 0) return null;
+  if (transitionKey === 0 || done) return null;
 
   if (reduceMotion) {
     return (
