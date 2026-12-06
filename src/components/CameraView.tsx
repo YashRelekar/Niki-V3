@@ -311,7 +311,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
         <div
           className={`relative h-[min(46dvh,400px)] lg:h-[min(52dvh,460px)] aspect-[4/3] max-w-full rounded-2xl overflow-hidden border-4 shadow-2xl bg-ground-deep transition-all duration-150 ${
             countdown !== null
-              ? 'border-amber-400 ring-8 ring-amber-300/60'
+              ? 'border-teal-200 ring-8 ring-teal-200/50'
               : 'border-white'
           }`}
         >
@@ -336,8 +336,8 @@ export const CameraView: React.FC<CameraViewProps> = ({
           )}
 
           {cameraError && !hasPermission && (
-            <div className="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-brand-deep border border-teal-800/80 text-teal-100 text-[10px] sm:text-xs font-semibold flex items-center gap-1.5 shadow-lg">
-              <CameraOff className="w-3.5 h-3.5 text-amber-300" />
+            <div className="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-brand-deep border border-teal-800/80 text-teal-100 text-lg font-semibold flex items-center gap-2 shadow-lg">
+              <CameraOff className="w-5 h-5 text-teal-200" />
               <span>Simulated viewfinder</span>
             </div>
           )}
@@ -396,20 +396,20 @@ export const CameraView: React.FC<CameraViewProps> = ({
       <div className="w-full max-w-[300px] lg:w-[300px] lg:shrink-0 lg:h-[min(52dvh,460px)] rounded-3xl bg-white/95 p-5 shadow-2xl flex flex-col justify-between gap-4 k-enter k-d2">
         <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-extrabold text-brand-deep">Smile!</h1>
-          <span className="rounded-xl bg-brand/10 px-3 py-1.5 text-sm font-extrabold text-brand tabular-nums">
+          <h1 className="text-3xl md:text-4xl font-extrabold text-brand-deep text-balance">Smile!</h1>
+          <span className="rounded-xl bg-brand/10 px-3 py-1.5 text-lg font-extrabold text-brand tabular-nums">
             {capturedPhotos.length}/{MAX_PHOTOS}
           </span>
         </div>
 
         {/* Polaroid shot tray */}
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-3 gap-2">
           {[0, 1, 2].map((idx) => {
             const shot = capturedPhotos[idx];
             return (
               <div
                 key={idx}
-                className={`flex aspect-[4/4.5] flex-col overflow-hidden rounded-xl border-2 p-1.5 ${
+                className={`flex aspect-[2/3] flex-col overflow-hidden rounded-xl border-2 p-1 ${
                   shot
                     ? 'border-brand bg-white shadow-sm'
                     : 'border-dashed border-teal-700/40 bg-brand/5'
@@ -422,7 +422,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
                     className="h-full w-full rounded-lg object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-lg font-bold text-teal-700/50 tabular-nums">
+                  <div className="flex h-full w-full items-center justify-center text-lg font-bold text-teal-700/85 tabular-nums">
                     {idx + 1}
                   </div>
                 )}
@@ -431,7 +431,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
           })}
         </div>
 
-        <p className="text-sm font-semibold text-brand/80">
+        <p className="text-lg font-semibold leading-snug text-brand text-pretty">
           {capturedPhotos.length === 0
             ? 'Ready when you are. Press the shutter!'
             : capturedPhotos.length >= MAX_PHOTOS
@@ -445,18 +445,18 @@ export const CameraView: React.FC<CameraViewProps> = ({
             <button
               onClick={handleCancel}
               disabled={isAnimating}
-              className="flex min-h-[54px] items-center justify-center gap-2 rounded-2xl border-2 border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-600 transition-colors hover:bg-slate-100 disabled:opacity-45"
+              className="flex min-h-[54px] items-center justify-center gap-2 rounded-2xl border-2 border-slate-300 bg-white px-4 py-2.5 text-lg font-bold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-45"
             >
-              <ArrowLeft className="h-4 w-4 shrink-0" />
+              <ArrowLeft className="h-5 w-5 shrink-0" />
               <span>Back</span>
             </button>
 
             <button
               onClick={handleRetakeLast}
               disabled={capturedPhotos.length === 0 || isAnimating}
-              className="flex min-h-[54px] items-center justify-center gap-2 rounded-2xl border-2 border-teal-800/25 bg-brand/5 px-4 py-2.5 text-sm font-bold text-brand-deep transition-colors hover:bg-brand/10 disabled:opacity-45"
+              className="flex min-h-[54px] items-center justify-center gap-2 rounded-2xl border-2 border-slate-300 bg-white px-4 py-2.5 text-lg font-bold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-45"
             >
-              <RotateCcw className="h-4 w-4 shrink-0" />
+              <RotateCcw className="h-5 w-5 shrink-0" />
               <span>Retake</span>
             </button>
           </div>
@@ -464,10 +464,10 @@ export const CameraView: React.FC<CameraViewProps> = ({
           <button
             onClick={handleFinish}
             disabled={capturedPhotos.length === 0 || isAnimating}
-            className="flex min-h-[80px] items-center justify-center gap-3 rounded-2xl bg-brand px-6 py-4 text-xl font-extrabold text-white shadow-md transition-transform active:scale-[0.98] hover:bg-brand-dark disabled:opacity-50"
+            className="k-btn-primary k-btn-on-card"
           >
-            <span className="tabular-nums">
-              Next{capturedPhotos.length > 1 ? ' (' + capturedPhotos.length + ')' : ''}
+            <span>
+              Next
             </span>
             <ArrowRight className="w-5 h-5 shrink-0" />
           </button>

@@ -18,8 +18,7 @@ export const IDLE_SCRIPT = {
 /** 2. DETECT_PRESENCE — first greeting as the flyer approaches. */
 export const PRESENCE_SCRIPT = {
   headline: 'Hello, flyer!',
-  sub: 'Come closer!',
-  cta: 'Step forward or tap to interact',
+  sub: 'Step closer or tap anywhere to start',
 } as const;
 
 /** 6. PRINT_PHOTO — Niki's technology monologue, pre-split into lines. */
@@ -36,20 +35,20 @@ export const PRINTING_MONOLOGUE_LINES: string[] = [
 
 /** Stage copy shown under the printing progress bar. */
 export const PRINTING_STAGE_SCRIPT = [
-  'Optimizing souvenir resolution & colors...',
-  'Thermal printing souvenir postcard...',
-  'Finalizing glossy finish & dispensing...',
+  'Printing your photo',
+  'Almost done',
+  'Nearly there',
 ] as const;
 
 export const PRINT_SUCCESS_SCRIPT = {
-  finishedHeadline: 'Printing Finished!',
-  trayLine: 'Please check the dispenser tray below for your printed souvenir.',
-  collectLine: 'Please collect your souvenir print from the tray below.',
-  badge: 'Cathay Pacific Souvenir',
-  headline: 'Print success!',
-  emoji: '🎉',
-  countdown: 'Returning to start in',
-  tapToFinish: 'Tap anywhere to finish now',
+  /** Finished-print screen (printing layout, left side): one action. */
+  readyTitle: 'Your photo is ready!',
+  /** Label under the tray arrow in the print panel once finished. */
+  readyBody: 'Take it from the slot below',
+  /** Required privacy confirmation, always shown on the finished-print screen. */
+  photoDeleted: 'Photo deleted from Niki',
+  doneButton: 'Done',
+  noPrintLink: "Didn't get your print?",
 } as const;
 
 /** 7. PAPER_JAM_RECOVERY — Niki's spoken reassurance (CALM emotion, ~2.5s). */
@@ -73,8 +72,7 @@ export const PAPER_JAM_SCRIPT = {
 export const GOODBYE_SCRIPT = {
   emoji: '✈️',
   headline: 'Have a wonderful journey!',
-  body: 'Thank you for visiting Cathay Pacific. Resetting kiosk for the next guest...',
-  footer: 'Returning to home screen...',
+  body: 'Thank you for flying with Cathay Pacific.',
 } as const;
 
 /** Voice-test sample used by the Dev Studio. */
