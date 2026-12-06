@@ -222,6 +222,7 @@ export default function App() {
           <PaperJamRecoveryView
             deviceIdiom="pad"
             chosenPhoto={backendState.niki_ui_state?.chosenPhoto}
+            showDevSkip={previewMode === 'dev'}
             onResolved={() =>
               backendService.transitionKioskState('PRINT_SUCCESS')
             }

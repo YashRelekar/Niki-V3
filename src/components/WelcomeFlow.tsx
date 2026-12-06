@@ -10,14 +10,13 @@ import {
   QrCode,
   Sparkles,
   Trash2,
-  X,
 } from 'lucide-react';
 import { ScrambleText } from './ScrambleText';
 
 /**
  * Welcome-flow gates inserted between presence detection and the invite:
  * WelcomeChoiceView (walk-up vs booking) → BookingView (code keypad) →
- * ConsentView (the giant "Before we start" card).
+ * ConsentView (the "How we use your photo" info card).
  *
  * All three follow the kiosk design system: solid Cathay-teal stage, white
  * cards, teal primary CTAs, k-enter choreography, scramble headline.
@@ -194,7 +193,7 @@ export const BookingView: React.FC<{
   );
 };
 
-/* ── 3. The giant "Before we start" consent card ── */
+/* ── 3. "How we use your photo" consent info card ── */
 
 export const ConsentView: React.FC<{
   bookingCode: string | null;
@@ -202,56 +201,81 @@ export const ConsentView: React.FC<{
   onDecline: () => void;
 }> = ({ bookingCode, onAgree, onDecline }) => {
   const points = [
-    { icon: CameraOff, title: 'Camera is OFF until Start' },
-    { icon: Printer, title: 'Used only for your print' },
-    { icon: Trash2, title: 'Deleted right after printing' },
+    {
+      icon: CameraOff,
+      title: 'Camera stays off',
+      desc: 'It only turns on when you tap Start',
+    },
+    {
+      icon: Printer,
+      title: 'Only for your print',
+      desc: 'We never save or share your photo',
+    },
+    {
+      icon: Trash2,
+      title: 'Deleted after printing',
+      desc: 'Nothing stays on Niki Jr',
+    },
   ];
 
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center px-5 py-6 select-none">
-      <div className="w-full max-w-4xl rounded-3xl bg-white/95 p-6 sm:p-8 shadow-2xl k-enter">
-        <div className="mb-6">
+    <div className="w-full h-full flex flex-col items-center justify-center px-6 py-8 select-none">
+      {/* Fixed width (~18% narrower than before) so the title no longer sets the
+          card's width and leaves space on its right; the full-width buttons
+          define the right edge. Equal padding on all four sides. */}
+      <div className="w-[26rem] max-w-full rounded-3xl bg-white/95 p-7 md:w-[32rem] md:p-8 shadow-2xl k-enter text-left">
+        <div className="mb-8">
           {bookingCode && (
             <p className="mb-1 text-sm font-extrabold text-[#006564]">
               Booking {bookingCode}
             </p>
           )}
-          <h1 className="text-balance text-3xl font-extrabold tracking-tight text-[#013030] sm:text-4xl md:text-5xl">
-            <ScrambleText text="Before we start" />
+          <h1 className="text-balance text-[1.75rem] font-extrabold tracking-tight text-[#013030] md:text-4xl">
+            <ScrambleText text="How we use your photo" />
           </h1>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {/* Plain information list — deliberately not tile-like or interactive */}
+        <ul role="list" className="flex flex-col gap-5">
           {points.map((p, i) => (
-            <div
+            <li
               key={p.title}
-              className={`flex flex-col items-start gap-3 rounded-2xl border border-teal-800/15 bg-[#f3f9f8] p-5 k-enter k-d${i + 1}`}
+              className={`flex items-start gap-4 k-enter k-d${i + 1}`}
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#006564] shadow-sm">
-                <p.icon className="h-6 w-6" />
-              </div>
-              <p className="text-lg font-extrabold leading-snug text-[#013030]">
-                {p.title}
-              </p>
-            </div>
+              {/* Icon box is exactly one heading line tall (h-7 = leading-7),
+                  so the icon is centred on the subheading, not between lines. */}
+              <span
+                aria-hidden="true"
+                className="flex h-7 w-7 shrink-0 items-center justify-center text-[#006564]"
+              >
+                <p.icon className="h-6.5 w-6.5" />
+              </span>
+              <span className="flex flex-col">
+                <span className="text-xl font-extrabold leading-7 text-[#013030]">
+                  {p.title}
+                </span>
+                <span className="mt-1 text-[15px] font-semibold leading-snug text-slate-500 md:text-base">
+                  {p.desc}
+                </span>
+              </span>
+            </li>
           ))}
-        </div>
+        </ul>
 
-        <div className="mt-7 flex flex-col-reverse items-stretch justify-between gap-3 sm:flex-row sm:items-center k-enter k-d3">
-          <button
-            onClick={onDecline}
-            className="flex min-h-[60px] items-center justify-center gap-2 rounded-2xl border-2 border-slate-300 bg-white px-6 py-3.5 text-lg font-bold text-slate-700 transition-colors hover:bg-slate-100"
-          >
-            <X className="h-5 w-5" />
-            <span>No thanks</span>
-          </button>
-
+        <div className="mt-8 flex flex-col gap-2.5 k-enter k-d3">
           <button
             onClick={onAgree}
-            className="flex min-h-[72px] flex-1 items-center justify-center gap-3 rounded-2xl bg-[#006564] px-8 py-4 text-xl font-extrabold text-white shadow-md transition-transform active:scale-[0.98] hover:bg-[#005554] sm:max-w-md"
+            className="flex min-h-[62px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#006564] px-6 py-3.5 text-xl font-extrabold text-white shadow-md transition-transform active:scale-[0.98] hover:bg-[#005554] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#006564]/40"
           >
-            <span>Agree & Start</span>
-            <ArrowRight className="h-6 w-6 shrink-0" />
+            <span>Start</span>
+            <ArrowRight aria-hidden="true" className="h-6 w-6 shrink-0" />
+          </button>
+          <button
+            type="button"
+            onClick={onDecline}
+            className="flex min-h-[52px] w-full items-center justify-center rounded-2xl border-2 border-slate-300 bg-white px-6 py-3 text-lg font-bold text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#006564] focus-visible:ring-offset-2"
+          >
+            Not now
           </button>
         </div>
       </div>

@@ -52,22 +52,21 @@ export const PRINT_SUCCESS_SCRIPT = {
   tapToFinish: 'Tap anywhere to finish now',
 } as const;
 
-/** 7. PAPER_JAM_RECOVERY — Niki's spoken reassurance (CONCERNED emotion). */
-export const PAPER_JAM_REASSURANCE =
-  "Please hold on for just a second! I'm retracting the paper and preparing a fresh print for you right now.";
+/** 7. PAPER_JAM_RECOVERY — Niki's spoken reassurance (CALM emotion, ~2.5s). */
+export const PAPER_JAM_REASSURANCE = 'Just a moment. Your photo is on its way.';
 
 export const PAPER_JAM_SCRIPT = {
-  banner: 'Printer Jam Detected • Auto-Recovery Active',
-  headline: 'Hold on just a moment! ⚠️',
-  body: 'Please be patient while Niki gently retracts the stuck paper, clears the feed rollers, and automatically prints a fresh souvenir photo.',
-  steps: [
-    { id: 1, title: 'Jam Detection', desc: 'Detecting dispenser paper position' },
-    { id: 2, title: 'Paper Retraction', desc: 'Gently retracting jammed sheet into clearance tray' },
-    { id: 3, title: 'Roller Calibration', desc: 'Cleaning feed rollers & realigning print ribbon' },
-    { id: 4, title: 'Thermal Reprint', desc: 'Dispensing fresh souvenir photo print' },
+  headline: 'Your photo is on its way',
+  body: 'Niki is fixing a small paper hiccup. Nothing for you to do.',
+  /** Status line under the progress bar, keyed by elapsed seconds. */
+  statuses: [
+    { at: 0, text: 'Fixing the paper' },
+    { at: 2000, text: 'Getting ready' },
+    { at: 4000, text: 'Printing again' },
   ],
+  callStaff: 'Call staff',
+  staffOnTheWay: 'A staff member is on the way',
   skipButton: 'Fast-forward to Ready',
-  footer: 'Automatic paper jam clearing protocol',
 } as const;
 
 /** 8. GOODBYE — farewell before the automatic reset to IDLE. */
