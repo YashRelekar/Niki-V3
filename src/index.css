@@ -76,6 +76,8 @@
   --color-brand-hover: #005554;  /* pressed and hovered brand fill */
   --color-brand-dark: #02403c;   /* raised control on the canvas */
   --color-brand-deep: #013030;   /* chips, flap cells, deep panels */
+  --color-surface: #f3f9f8;      /* light fill inside white cards (keys, inputs, menu rows) */
+  --color-surface-hover: #e6f3f2;
   --color-ground: #002626;       /* page ground behind the kiosk */
   --color-ground-deep: #001314;  /* camera well, outer shell */
   --color-ground-raised: #023a37;
@@ -96,6 +98,30 @@
     outline-offset: 2px;
   }
   ::selection { background: var(--color-focus); color: var(--color-ground); }
+}
+
+/* Primary button: one per screen. 72px tall, 22px/800, radius 16.
+   On the teal canvas it is white with teal text; on a white card it is teal with white text. */
+@layer components {
+  .k-btn-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 72px;
+    padding: 0.75rem 2rem;
+    border-radius: 16px;
+    font-size: 22px;
+    line-height: 1.2;
+    font-weight: 800;
+    transition: transform 150ms ease-out, background-color 150ms ease-out;
+  }
+  .k-btn-primary:active:not(:disabled) { transform: scale(0.98); }
+  .k-btn-primary:disabled { opacity: 0.5; }
+  .k-btn-on-canvas { background-color: #fff; color: var(--color-brand); box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.35); }
+  .k-btn-on-canvas:hover:not(:disabled) { background-color: rgb(255 255 255 / 0.95); }
+  .k-btn-on-card { background-color: var(--color-brand); color: #fff; box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.3); }
+  .k-btn-on-card:hover:not(:disabled) { background-color: var(--color-brand-hover); }
 }
 
 /*

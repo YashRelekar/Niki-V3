@@ -59,15 +59,15 @@ export const KioskAccessibilityMenu: React.FC<{
         aria-label="Accessibility options"
         className={`flex min-h-[46px] min-w-[46px] items-center justify-center rounded-xl border px-3 py-2 shadow-lg transition-colors ${
           open || hasActive
-            ? 'border-white bg-white text-[#006564]'
-            : 'border-teal-800/80 bg-[#013030] text-teal-100 hover:bg-[#02403c]'
+            ? 'border-white bg-white text-brand'
+            : 'border-teal-800/80 bg-brand-deep text-teal-100 hover:bg-brand-dark'
         }`}
       >
         <Accessibility className="h-5 w-5" />
       </button>
 
       {open && (
-        <div className="absolute left-0 top-[54px] w-64 space-y-1.5 rounded-2xl border border-teal-800/30 bg-white p-2.5 shadow-2xl">
+        <div className="absolute left-0 top-[54px] w-72 space-y-1.5 rounded-2xl border border-teal-800/30 bg-white p-2.5 shadow-2xl">
           {rows.map((row) => {
             const active = settings[row.key];
             const Icon = row.icon;
@@ -77,17 +77,17 @@ export const KioskAccessibilityMenu: React.FC<{
                 role="menuitemcheckbox"
                 aria-checked={active}
                 onClick={() => onToggle(row.key)}
-                className={`flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2 text-left text-sm font-bold transition-colors ${
+                className={`flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2 text-left text-lg font-bold transition-colors ${
                   active
-                    ? 'bg-[#006564] text-white'
-                    : 'bg-[#f3f9f8] text-[#013030] hover:bg-[#e6f3f2]'
+                    ? 'bg-brand text-white'
+                    : 'bg-surface text-brand-deep hover:bg-surface-hover'
                 }`}
               >
                 <span className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <Icon className="h-5 w-5 shrink-0" />
                   <span>{row.label}</span>
                 </span>
-                {active && <Check className="h-4 w-4 shrink-0" />}
+                {active && <Check className="h-5 w-5 shrink-0" />}
               </button>
             );
           })}

@@ -43,7 +43,7 @@ export const IdleView: React.FC<ViewProps & { onWakeUp?: () => void }> = ({
       >
         {IDLE_SCRIPT.kaomoji}
       </div>
-      <p className="mt-6 whitespace-pre-line text-white/85 text-sm sm:text-base md:text-lg font-medium k-enter k-d2">
+      <p className="mt-6 whitespace-pre-line text-pretty text-white/85 text-lg font-medium k-enter k-d2">
         {IDLE_SCRIPT.status}
       </p>
     </div>
@@ -536,14 +536,14 @@ export const PaperJamRecoveryView: React.FC<
         </div>
 
         <h1
-          className={`mt-5 font-bold text-[25px] sm:text-[34px] md:text-[42px] leading-tight text-balance drop-shadow k-enter k-d1 ${
+          className={`mt-5 font-extrabold text-[25px] sm:text-[34px] md:text-[42px] leading-tight text-balance drop-shadow k-enter k-d1 ${
             exiting ? 'text-white' : 'k-shimmer'
           }`}
         >
           {PAPER_JAM_SCRIPT.headline}
         </h1>
 
-        <p className="mt-3 text-teal-50 text-sm sm:text-base md:text-[19px] max-w-3xl text-balance k-enter k-d2">
+        <p className="mt-3 text-teal-50 text-lg md:text-[19px] max-w-3xl text-pretty k-enter k-d2">
           {PAPER_JAM_SCRIPT.body}
         </p>
 
@@ -562,11 +562,11 @@ export const PaperJamRecoveryView: React.FC<
             />
           </div>
           {/* Status: stacked lines cross-fade in place */}
-          <div className="relative mt-3 h-6" aria-live="polite">
+          <div className="relative mt-3 h-7" aria-live="polite">
             {PAPER_JAM_SCRIPT.statuses.map((st, i) => (
               <p
                 key={st.text}
-                className={`absolute inset-0 text-teal-100 text-sm sm:text-base font-medium transition-opacity duration-500 ${
+                className={`absolute inset-0 text-teal-100 text-lg font-medium transition-opacity duration-500 ${
                   i === statusIndex ? 'opacity-100' : 'opacity-0'
                 }`}
                 aria-hidden={i !== statusIndex}
@@ -581,14 +581,14 @@ export const PaperJamRecoveryView: React.FC<
             confirmation swap doesn't nudge the centred group */}
         <div className="mt-4 h-10 flex items-center justify-center">
           {staffCalled ? (
-            <p className="flex items-center gap-2 text-white text-sm sm:text-base font-medium k-enter" role="status">
-              <CheckCircle2 className="w-4 h-4 text-teal-200" />
+            <p className="flex items-center gap-2 text-white text-lg font-medium k-enter" role="status">
+              <CheckCircle2 className="w-5 h-5 text-teal-200" />
               {PAPER_JAM_SCRIPT.staffOnTheWay}
             </p>
           ) : (
             <button
               onClick={() => setStaffCalled(true)}
-              className="px-4 py-2 rounded-xl text-white/85 hover:text-white hover:bg-white/10 text-sm sm:text-base font-medium underline underline-offset-4 decoration-white/40 transition active:scale-[0.97]"
+              className="px-4 py-2 rounded-xl text-white/85 hover:text-white hover:bg-white/10 text-lg font-medium underline underline-offset-4 decoration-white/40 transition active:scale-[0.97]"
             >
               {PAPER_JAM_SCRIPT.callStaff}
             </button>
