@@ -25,7 +25,7 @@ import {
   ThinkingView,
 } from './components/KioskViews';
 import { DevToggle } from './components/DevToggle';
-import { JourneyDots } from './components/JourneyDots';
+import { KioskApp } from './kiosk/KioskApp';
 import { DevModeWorkspace } from './components/DevModeWorkspace';
 import { StorageManagerModal } from './components/StorageManagerModal';
 import { PWAInstallModal } from './components/PWAInstallModal';
@@ -239,21 +239,17 @@ export default function App() {
     // so it fills iPhone (notch/Dynamic Island), iPad, and Android edge-to-edge
     // when launched from the Home Screen.
     <div className="relative w-screen h-[100dvh] overflow-hidden bg-ground-deep flex flex-col select-none font-sans pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
-      {/* MODE 1: USER MODE — clean flyer kiosk experience */}
+      {/* MODE 1: USER MODE — the Betsy kiosk experience (self-contained
+          state machine: idle → booking/walk-up → consent → invitation →
+          capture → selection → printing → finish, with staff maintenance,
+          4-language i18n, and accessibility options) */}
       {previewMode === 'user' && (
         <>
           {/* Discreet corner Dev Mode toggle (staff only) */}
           <DevToggle onEnterDev={() => setPreviewMode('dev')} />
 
-          <div className="relative w-full flex-1 min-h-0 overflow-hidden flex flex-col bg-brand">
-            {/* Cathay Canvas Meteor Shower Background */}
-            <MeteorBackground color="#ffffff" opacity={0.4} />
-
-            {/* Kiosk Content Overlay */}
-            <div className="relative z-10 w-full h-full flex flex-col">
-              <JourneyDots state={currentKioskState} />
-              {renderKioskContent()}
-            </div>
+          <div className="w-full flex-1 min-h-0">
+            <KioskApp />
           </div>
         </>
       )}

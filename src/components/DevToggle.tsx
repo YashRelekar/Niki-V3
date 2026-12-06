@@ -12,8 +12,8 @@ export const DevToggle: React.FC<{ onEnterDev: () => void }> = ({ onEnterDev }) 
       onClick={onEnterDev}
       className="fixed z-50 flex items-center justify-center w-9 h-9 rounded-full bg-ground/90 hover:bg-ground-raised active:scale-90 transition-[transform,background-color,color] border border-teal-800/70 text-teal-700 hover:text-teal-200 shadow-lg"
       style={{
-        top: 'calc(env(safe-area-inset-top, 0px) + 10px)',
-        right: 'calc(env(safe-area-inset-right, 0px) + 10px)',
+        bottom: 'calc(env(safe-area-inset-bottom, 0px) + 10px)',
+        left: 'calc(env(safe-area-inset-left, 0px) + 10px)',
       }}
       title="Developer Studio (staff only)"
       aria-label="Open Developer Studio"

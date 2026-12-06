@@ -6,6 +6,67 @@
 /* Hallmark · waive 28b · a live getUserMedia stream, not a file and not the LCP · the guest's own camera face fills this frame, so no poster still exists */
 @import "tailwindcss";
 
+/* ── Betsy kiosk base (vendored) ── */
+@layer base {
+  :root {
+    --font-sans: "Plus Jakarta Sans", "PingFang TC", "Microsoft JhengHei", "PingFang SC", "Hiragino Sans", "Yu Gothic UI", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  html, body {
+    font-family: var(--font-sans);
+    background-color: #e6f3f2;
+    color: #082424;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    overflow: hidden;
+  }
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@keyframes cloudDriftSlow {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(24px, -6px, 0); }
+}
+
+@keyframes cloudDriftReverse {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(-20px, 6px, 0); }
+}
+
+@keyframes gentleBob {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(0, -6px, 0); }
+}
+
+@keyframes slotPulseArrow {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(0, 8px, 0); }
+}
+
+.animate-cloud-slow { animation: cloudDriftSlow 18s ease-in-out infinite; }
+.animate-cloud-reverse { animation: cloudDriftReverse 22s ease-in-out infinite; }
+.animate-gentle-bob { animation: gentleBob 4s ease-in-out infinite; }
+.animate-slot-arrow { animation: slotPulseArrow 1.2s ease-in-out infinite; }
+
+/* Kiosk-wide reduce-motion toggle (accessibility menu) */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 150ms !important;
+}
+
+
 /* Tokens: brand surfaces, faces and shared shadows (Tailwind v4 theme) */
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
