@@ -161,6 +161,35 @@ export default function App() {
     NikiSpeechService.shared.setEnabled(a11y.voiceCuesEnabled && isTtsEnabled);
   }, [a11y.voiceCuesEnabled, isTtsEnabled]);
 
+  // Inactivity timeout (User mode): 30 s without a touch on any screen after Idle
+  // turns the camera off (CameraView unmounts), deletes session photos and returns to Idle.
+  const INACTIVITY_MS = 30_000;
+  const sessionActive = currentKioskState !== 'IDLE';
+  const handleInactivityRef = useRef<() => void>(() => {});
+  handleInactivityRef.current = async () => {
+    setFlowGate('none');
+    setBookingCode(null);
+    NikiSpeechService.shared.stop();
+    await localStore.clearAllPhotos();
+    await refreshPhotoCount();
+    backendService.transitionKioskState('IDLE');
+  };
+  useEffect(() => {
+    if (previewMode !== 'user' || !sessionActive) return;
+    let timer = window.setTimeout(() => handleInactivityRef.current(), INACTIVITY_MS);
+    const reset = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => handleInactivityRef.current(), INACTIVITY_MS);
+    };
+    window.addEventListener('pointerdown', reset);
+    window.addEventListener('keydown', reset);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('pointerdown', reset);
+      window.removeEventListener('keydown', reset);
+    };
+  }, [previewMode, sessionActive]);
+
   const handleToggleA11y = (key: keyof KioskA11ySettings) => {
     setA11y((prev) => ({ ...prev, [key]: !prev[key] }));
   };
