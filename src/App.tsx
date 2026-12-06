@@ -292,7 +292,7 @@ export default function App() {
               />
 
               <div
-                className="w-full h-full flex flex-col pt-14 sm:pt-16 transition-transform duration-300 ease-out"
+                className="w-full h-full flex flex-col transition-transform duration-300 ease-out"
                 style={
                   a11y.lowerHeightMode
                     ? { transform: 'translateY(11vh)' }

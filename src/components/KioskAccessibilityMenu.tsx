@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Accessibility, Check, Eye, Volume2, VolumeX } from 'lucide-react';
+import { Accessibility, Check, ChevronRight, Eye, Volume2, VolumeX } from 'lucide-react';
 
 /**
  * KioskAccessibilityMenu — the accessibility dropdown from Betsy's chrome,
@@ -22,6 +22,10 @@ export const KioskAccessibilityMenu: React.FC<{
   onToggle: (key: keyof KioskA11ySettings) => void;
 }> = ({ settings, onToggle }) => {
   const [open, setOpen] = useState(false);
+  // Docked = collapsed to a slim tab on the left edge so the icon never
+  // competes with screen headers. It docks automatically whenever the menu
+  // closes; the tab brings it back out.
+  const [docked, setDocked] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -32,6 +36,7 @@ export const KioskAccessibilityMenu: React.FC<{
         !containerRef.current.contains(e.target as Node)
       ) {
         setOpen(false);
+        setDocked(true);
       }
     };
     window.addEventListener('pointerdown', handleOutside);
@@ -51,10 +56,30 @@ export const KioskAccessibilityMenu: React.FC<{
     { key: 'reduceMotion', label: 'Reduce motion', icon: Eye },
   ];
 
+  if (docked) {
+    return (
+      <button
+        onClick={() => {
+          setDocked(false);
+          setOpen(true);
+        }}
+        aria-label="Show accessibility options"
+        className="absolute left-0 top-1/2 z-30 flex h-14 w-7 -translate-y-1/2 items-center justify-center rounded-r-xl border border-l-0 border-teal-800/80 bg-[#013030] text-teal-100 shadow-lg hover:bg-[#02403c] transition-colors"
+      >
+        <ChevronRight className="h-4 w-4" />
+      </button>
+    );
+  }
+
   return (
     <div ref={containerRef} className="absolute top-3 left-3 z-30">
       <button
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          setOpen((o) => {
+            if (o) setDocked(true);
+            return !o;
+          });
+        }}
         aria-expanded={open}
         aria-label="Accessibility options"
         className={`flex min-h-[46px] min-w-[46px] items-center justify-center rounded-xl border px-3 py-2 shadow-lg transition-colors ${
