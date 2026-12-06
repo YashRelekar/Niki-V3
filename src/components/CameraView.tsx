@@ -387,7 +387,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
       </div>
 
       {/* Right: shot-tray card */}
-      <div className="w-full max-w-[300px] lg:max-w-[340px] lg:self-stretch rounded-3xl bg-white/95 p-5 shadow-2xl flex flex-col justify-between gap-4 k-enter k-d2">
+      <div className="w-full max-w-[300px] self-center rounded-3xl bg-white/95 p-5 shadow-2xl flex flex-col gap-4 k-enter k-d2">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-extrabold text-brand-deep">Smile!</h1>
           <span className="font-mono-tabular rounded-xl bg-brand/10 px-3 py-1.5 text-sm font-extrabold text-brand tabular-nums">
