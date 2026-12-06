@@ -6,6 +6,8 @@ interface CameraViewProps {
   onFinishSession?: (photos: string[]) => void;
   cameraUUID?: string;
   onCancel?: () => void;
+  /** Called with the retaken shot so it can be deleted from storage. */
+  onPhotoRetaken?: (dataUrl: string) => void;
 }
 
 /**
@@ -23,6 +25,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
   onFinishSession,
   cameraUUID,
   onCancel,
+  onPhotoRetaken,
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -193,7 +196,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
 
   // 3. Capture photo logic
   const executeCapture = useCallback(() => {
-    if (isCapturing) return;
+    if (isCapturing || capturedPhotos.length >= MAX_PHOTOS) return;
     setIsCapturing(true);
 
     const canvas = canvasRef.current || document.createElement('canvas');
@@ -288,7 +291,10 @@ export const CameraView: React.FC<CameraViewProps> = ({
   };
 
   const handleRetakeLast = () => {
+    const last = capturedPhotos[capturedPhotos.length - 1];
+    if (!last) return;
     setCapturedPhotos((prev) => prev.slice(0, -1));
+    onPhotoRetaken?.(last);
   };
 
   const handleCancel = () => {

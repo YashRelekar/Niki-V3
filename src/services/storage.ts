@@ -158,6 +158,12 @@ class LocalDataStorage {
     await this.clearPhotoSyncItems();
   }
 
+  /** Delete one photo by its data URL (used by Retake). */
+  public async deletePhotoByDataUrl(dataUrl: string): Promise<void> {
+    const all = await this.getAllPhotos();
+    await Promise.all(all.filter((p) => p.dataUrl === dataUrl).map((p) => this.deletePhoto(p.id)));
+  }
+
   /** Remove queued 'save_photo' items, which hold a full copy of the image. */
   private async clearPhotoSyncItems(): Promise<void> {
     const queue = await this.getSyncQueue();

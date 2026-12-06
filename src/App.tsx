@@ -122,8 +122,18 @@ export default function App() {
     await refreshPhotoCount();
   };
 
+  // Saves run in order, so a Retake can wait for its photo to be stored before deleting it
+  const saveChainRef = useRef<Promise<void>>(Promise.resolve());
+
   const handlePhotoCaptured = async (dataUrl: string) => {
-    await backendService.savePhoto(dataUrl);
+    saveChainRef.current = saveChainRef.current.then(() => backendService.savePhoto(dataUrl));
+    await saveChainRef.current;
+    await refreshPhotoCount();
+  };
+
+  const handlePhotoRetaken = async (dataUrl: string) => {
+    await saveChainRef.current;
+    await localStore.deletePhotoByDataUrl(dataUrl);
     await refreshPhotoCount();
   };
 
@@ -186,6 +196,7 @@ export default function App() {
           <CameraView
             cameraUUID={backendState.event_uuids?.camera_taking_event || backendState.niki_ui_state?.camera_uuid}
             onPhotoSubmitted={handlePhotoCaptured}
+            onPhotoRetaken={handlePhotoRetaken}
             onFinishSession={() =>
               backendService.transitionKioskState('WAIT_FOR_USER_CHOOSE_PHOTO')
             }
