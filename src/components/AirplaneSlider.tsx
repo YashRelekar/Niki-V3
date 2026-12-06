@@ -78,7 +78,7 @@ export const AirplaneSlider: React.FC<AirplaneSliderProps> = ({
             }`}
           >
             <Plane
-              className="w-9 h-9 text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+              className="w-9 h-9 text-white fill-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
               style={{ transform: 'rotate(45deg)' }}
             />
           </div>
