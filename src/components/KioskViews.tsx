@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   Check,
   ArrowDown,
+  ArrowLeft,
   Printer,
   ArrowRight,
   Plane,
@@ -89,15 +90,17 @@ export const ImageSelectionView: React.FC<ImageSelectionViewProps> = ({
 
   const isPad = deviceIdiom === 'pad';
 
-  // The photo currently centered in the viewport — driven by scroll position
-  // so the slider, drag, and clicks all stay in sync.
-  const viewedIndex = Math.min(
-    photoURLs.length - 1,
-    Math.max(0, Math.round(scrollProgress * (photoURLs.length - 1)))
-  );
+  // One state: the highlighted photo IS the selected photo. Scroll, slider
+  // and tap all set it, so whatever is highlighted is what gets printed.
+  const indexForProgress = (progress: number) =>
+    Math.min(
+      photoURLs.length - 1,
+      Math.max(0, Math.round(progress * (photoURLs.length - 1)))
+    );
 
   const handleSliderChange = (progress: number) => {
     setScrollProgress(progress);
+    setSelectedIndex(indexForProgress(progress));
     if (scrollContainerRef.current) {
       const container = scrollContainerRef.current;
       const maxScroll = container.scrollWidth - container.clientWidth;
@@ -112,7 +115,9 @@ export const ImageSelectionView: React.FC<ImageSelectionViewProps> = ({
       const container = scrollContainerRef.current;
       const maxScroll = container.scrollWidth - container.clientWidth;
       if (maxScroll > 0) {
-        setScrollProgress(container.scrollLeft / maxScroll);
+        const progress = container.scrollLeft / maxScroll;
+        setScrollProgress(progress);
+        setSelectedIndex(indexForProgress(progress));
       }
     }
   };
@@ -123,26 +128,28 @@ export const ImageSelectionView: React.FC<ImageSelectionViewProps> = ({
   };
 
   const handlePhotoClick = (index: number) => {
+    const progress = photoURLs.length > 1 ? index / (photoURLs.length - 1) : 0;
     setSelectedIndex(index);
+    setScrollProgress(progress);
     if (scrollContainerRef.current) {
       const container = scrollContainerRef.current;
       const maxScroll = container.scrollWidth - container.clientWidth;
-      container.scrollLeft = maxScroll * (photoURLs.length > 1 ? index / (photoURLs.length - 1) : 0);
+      container.scrollLeft = maxScroll * progress;
     }
   };
 
   return (
     <div
-      className={`w-full h-full flex flex-col justify-between select-none p-5 sm:p-8 md:p-10 overflow-hidden ${
+      className={`w-full h-full flex flex-col justify-between select-none px-5 pb-5 sm:px-8 sm:pb-8 md:px-10 md:pb-10 pt-[72px] overflow-hidden ${
         loadingNext ? 'opacity-30 pointer-events-none' : 'opacity-100'
       }`}
     >
       {/* Header — information only; the action lives in the bottom bar */}
       <div className="space-y-1 k-enter">
-        <h1 className="font-bold text-2xl sm:text-3xl md:text-4xl">
+        <h1 className="font-extrabold text-3xl sm:text-4xl md:text-[42px] leading-tight text-balance">
           <ScrambleText text="Choose your photo" />
         </h1>
-        <p className="text-white/80 text-base sm:text-lg md:text-xl">
+        <p className="text-white/90 text-lg md:text-xl text-pretty">
           <ScrambleText
             text="Tap a photo below to select it for souvenir printing."
             delay={120}
@@ -159,29 +166,36 @@ export const ImageSelectionView: React.FC<ImageSelectionViewProps> = ({
         >
           {photoURLs.map((url, index) => {
             const isSelected = selectedIndex === index;
-            const isViewed = viewedIndex === index;
             return (
               <div
                 key={index}
                 onClick={() => handlePhotoClick(index)}
-                className={`relative flex-shrink-0 cursor-pointer rounded-2xl overflow-hidden transition-[transform,border-color,opacity,filter] duration-200 border-4 ${
-                  isViewed
-                    ? 'border-white shadow-2xl ring-4 ring-teal-400/80 opacity-100'
-                    : 'border-transparent scale-[0.82] opacity-45 saturate-[0.6]'
+                className={`relative flex-shrink-0 cursor-pointer rounded-2xl overflow-hidden transition-[transform,border-color] duration-200 border-4 ${
+                  isSelected
+                    ? 'border-white shadow-2xl ring-4 ring-teal-400/80'
+                    : 'border-transparent scale-[0.82]'
                 }`}
                 style={{
                   width: isPad ? 480 : 340,
                   height: isPad ? 330 : 235,
                 }}
               >
+                {/* Only the image dims when unselected, so the tag stays readable */}
                 <img
                   src={url}
                   alt={`Photo ${index + 1}`}
-                  className="w-full h-full object-cover"
+                  className={`w-full h-full object-cover transition-[opacity,filter] duration-200 ${
+                    isSelected ? '' : 'opacity-45 saturate-[0.6]'
+                  }`}
                 />
 
-                {/* Index Tag */}
-                <div className="absolute bottom-3 left-3 px-2 py-0.5 rounded-lg bg-black/80 text-white font-bold text-xs tabular-nums">
+                {/* Index Tag: unselected photos are scaled to 0.82, so their tag is set
+                    larger to still render at 18px */}
+                <div
+                  className={`absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/80 text-white font-bold tabular-nums ${
+                    isSelected ? 'text-lg' : 'text-[22px]'
+                  }`}
+                >
                   Photo #{index + 1}
                 </div>
 
@@ -207,7 +221,7 @@ export const ImageSelectionView: React.FC<ImageSelectionViewProps> = ({
 
       {/* Bottom Action Bar — thumb-reachable primary CTA */}
       <div className="w-full flex items-center justify-between gap-4 pt-1 k-enter k-d3">
-        <div className="text-xs sm:text-sm text-teal-200/90 font-medium min-w-0">
+        <div className="text-lg text-teal-100 font-medium min-w-0">
           Selected: <strong className="text-white">Photo #{selectedIndex + 1}</strong> of {photoURLs.length}
         </div>
 
@@ -215,18 +229,19 @@ export const ImageSelectionView: React.FC<ImageSelectionViewProps> = ({
           {onCancel && (
             <button
               onClick={onCancel}
-              className="text-white/70 hover:text-white text-sm sm:text-base font-medium transition"
+              className="flex min-h-[72px] items-center gap-2 px-5 rounded-2xl text-white/90 hover:text-white hover:bg-white/10 text-lg font-bold transition active:scale-[0.98]"
             >
-              Cancel
+              <ArrowLeft className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <span>Back</span>
             </button>
           )}
 
           <button
             onClick={handleSelect}
             disabled={photoURLs.length === 0 || loadingNext}
-            className="min-h-[64px] py-3 sm:py-3.5 px-6 sm:px-8 rounded-2xl font-bold transition shadow-xl bg-white text-brand hover:bg-white/95 active:scale-[0.97] text-base sm:text-lg md:text-xl flex items-center gap-2 disabled:opacity-50"
+            className="k-btn-primary k-btn-on-canvas"
           >
-            <Printer className="w-5 h-5 text-brand" />
+            <Printer className="w-6 h-6 text-brand" aria-hidden="true" />
             <span>Print Photo #<span className="tabular-nums">{selectedIndex + 1}</span></span>
           </button>
         </div>

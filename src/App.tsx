@@ -202,6 +202,12 @@ export default function App() {
             deviceIdiom="pad"
             photoURLs={backendState.niki_ui_state?.photos || []}
             onSelectPhotoAtIndex={handleSelectPhoto}
+            onCancel={async () => {
+              // Back to the camera for a fresh set of shots
+              await localStore.clearAllPhotos();
+              await refreshPhotoCount();
+              backendService.transitionKioskState('CAPTURE_PHOTOS');
+            }}
           />
         );
       case 'PRINT_PHOTO':
