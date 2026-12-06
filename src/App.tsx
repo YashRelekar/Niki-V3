@@ -167,7 +167,9 @@ export default function App() {
   const handleConsentAgree = () => {
     setFlowGate('none');
     NikiSpeechService.shared.unlock();
-    backendService.handleUserInput('yes');
+    // Advance to the invite screen; the invite's primary CTA sends the
+    // 'yes' user input that starts capture (same as the old walk-up path).
+    backendService.transitionKioskState('WAIT_FOR_USER_ENGAGEMENT');
   };
   const handleConsentDecline = () => {
     setFlowGate('none');
