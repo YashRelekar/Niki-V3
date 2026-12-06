@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   Check,
   ArrowDown,
-  Sparkles,
   Printer,
   ArrowRight,
   Plane,
@@ -60,16 +59,12 @@ export const InitialView: React.FC<ViewProps & { onApproach?: () => void }> = ({
       onClick={onApproach}
       className="w-full h-full flex flex-col items-center justify-center text-center p-6 sm:p-8 select-none cursor-pointer"
     >
-      <h1 className="font-bold leading-tight drop-shadow-md text-3xl sm:text-4xl md:text-5xl lg:text-6xl k-enter">
+      <h1 className="font-extrabold leading-tight text-balance drop-shadow-md text-4xl sm:text-5xl md:text-6xl k-enter">
         <ScrambleText text={PRESENCE_SCRIPT.headline} />
       </h1>
-      <h2 className="mt-4 font-normal text-white/90 leading-tight text-2xl sm:text-3xl md:text-4xl lg:text-5xl k-enter k-d2">
+      <p className="mt-4 font-normal text-white/85 leading-snug text-pretty text-2xl md:text-[26px] k-enter k-d2">
         <ScrambleText text={PRESENCE_SCRIPT.sub} delay={160} />
-      </h2>
-      <div className="mt-8 flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand-deep border border-teal-800/80 text-teal-100 text-xs sm:text-sm shadow-lg k-enter k-d3">
-        <Sparkles className="w-4 h-4 text-teal-300" />
-        <span>{PRESENCE_SCRIPT.cta}</span>
-      </div>
+      </p>
     </div>
   );
 };
