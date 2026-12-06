@@ -18,7 +18,6 @@ import { NikiSpeechService } from '../services/tts';
 import {
   IDLE_SCRIPT,
   PRESENCE_SCRIPT,
-  PRINTING_MONOLOGUE_LINES,
   PRINTING_STAGE_SCRIPT,
   PRINT_SUCCESS_SCRIPT,
   PAPER_JAM_REASSURANCE,
@@ -255,7 +254,7 @@ export const PrintingView: React.FC<
     // The session is unlocked by the earlier user wake tap; there are NO
     // user-facing playback controls — narration stops automatically when
     // the guest moves on, the component unmounts, or the monologue completes.
-    NikiSpeechService.shared.speak(PRINTING_MONOLOGUE_LINES.join('\n'), 'HAPPY');
+    /* print page is silent - the animation narrates itself */
 
     // Auto-progress print job over 4.2 seconds
     const startTime = Date.now();
