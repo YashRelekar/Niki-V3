@@ -160,7 +160,7 @@ export const ImageSelectionView: React.FC<ImageSelectionViewProps> = ({
         <div
           ref={scrollContainerRef}
           onScroll={handleContainerScroll}
-          className="w-full max-w-[88%] mx-auto overflow-x-auto scrollbar-none flex items-center gap-4 sm:gap-6 py-4 px-2 [mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)]"
+          className="w-full max-w-[88%] mx-auto overflow-x-auto scrollbar-none flex items-center gap-4 sm:gap-6 py-4 px-2 [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)]"
         >
           {photoURLs.map((url, index) => {
             const isSelected = selectedIndex === index;
