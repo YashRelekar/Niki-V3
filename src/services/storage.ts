@@ -152,8 +152,18 @@ class LocalDataStorage {
     });
   }
 
+  /** Delete every session photo, plus any photo copies left in the sync queue. */
   public async clearAllPhotos(): Promise<void> {
-    return this.clearAllExceptChosen();
+    await this.clearAllExceptChosen();
+    await this.clearPhotoSyncItems();
+  }
+
+  /** Remove queued 'save_photo' items, which hold a full copy of the image. */
+  private async clearPhotoSyncItems(): Promise<void> {
+    const queue = await this.getSyncQueue();
+    await Promise.all(
+      queue.filter((q) => q.type === 'save_photo').map((q) => this.removeSyncItem(q.id)),
+    );
   }
 
   public async enqueueSyncItem(item: Omit<SyncQueueItem, 'id' | 'timestamp' | 'retries' | 'status'>): Promise<string> {

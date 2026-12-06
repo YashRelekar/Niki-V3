@@ -162,6 +162,9 @@ class BackendService {
           type: 'display',
           state: 'IDLE',
           text: '(ᴗ˳ᴗ)ᶻ𝗓𐰁 .ᐟ',
+          // Drop the previous session's images from memory (state is merged, not replaced)
+          photos: undefined,
+          chosenPhoto: undefined,
         };
         buttonResponses = { 'Simulate Presence': 'detect_person' };
         break;
@@ -473,11 +476,7 @@ class BackendService {
     // 1. Store locally in IndexedDB / LocalStorage
     await localStore.savePhoto(photo);
 
-    // 2. Queue for remote sync
-    await localStore.enqueueSyncItem({
-      type: 'save_photo',
-      payload: { b64url: dataUrl },
-    });
+    // 2. No sync-queue copy: photos must not outlive the session on the device.
 
     // 3. If online, upload
     if (!this.isOffline) {
