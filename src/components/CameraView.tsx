@@ -470,7 +470,7 @@ export const CameraView: React.FC<CameraViewProps> = ({
           <button
             onClick={handleFinish}
             disabled={capturedPhotos.length === 0 || isAnimating}
-            className="k-btn-primary k-btn-on-card"
+            className="k-btn-primary k-btn-on-card disabled:opacity-100"
           >
             <span>
               Next
