@@ -1,4 +1,5 @@
 import tailwindcss from '@tailwindcss/vite';
+import basicSsl from '@vitejs/plugin-basic-ssl';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
@@ -7,6 +8,10 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig(() => {
   return {
     plugins: [
+      // Self-signed HTTPS: getUserMedia (camera) only works in secure
+      // contexts, and the kiosk tablet reaches the PC over the LAN, not
+      // localhost — so the dev server must serve https://.
+      basicSsl(),
       react(),
       tailwindcss(),
       VitePWA({

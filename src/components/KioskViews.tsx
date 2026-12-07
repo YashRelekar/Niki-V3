@@ -669,59 +669,6 @@ export const PaperJamRecoveryView: React.FC<
   );
 };
 
-// 6. PRINT SUCCESS VIEW matching PrintSuccessView.swift
-export const PrintSuccessView: React.FC<
-  ViewProps & { chosenPhoto?: string; onFinish?: () => void }
-> = ({ deviceIdiom = 'pad', chosenPhoto, onFinish }) => {
-  const [secondsRemaining, setSecondsRemaining] = useState(5);
-
-  // Latest onFinish without restarting the countdown when the parent re-renders
-  const onFinishRef = useRef(onFinish);
-  useEffect(() => {
-    onFinishRef.current = onFinish;
-  });
-
-  // The updater stays pure; the parent callback fires from an effect, not during render.
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSecondsRemaining((prev) => Math.max(0, prev - 1));
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    if (secondsRemaining === 0) onFinishRef.current?.();
-  }, [secondsRemaining]);
-
-  return (
-    <div
-      onClick={onFinish}
-      className="w-full h-full flex flex-col items-center justify-center text-center p-6 sm:p-8 select-none cursor-pointer"
-    >
-      <PartyPopper aria-hidden="true" className="w-12 h-12 sm:w-14 sm:h-14 mb-3 text-teal-100 k-pop" />
-
-      {chosenPhoto && (
-        <div className="relative mb-4 w-48 h-36 sm:w-60 sm:h-44 rounded-2xl overflow-hidden border-4 border-white shadow-2xl bg-white k-enter k-d1">
-          <img src={chosenPhoto} alt="Souvenir photo" className="w-full h-full object-cover" />
-        </div>
-      )}
-
-      <h1 className="font-bold text-white drop-shadow text-3xl sm:text-4xl md:text-5xl lg:text-6xl k-enter k-d2">
-        <ScrambleText text={PRINT_SUCCESS_SCRIPT.headline} delay={180} />
-      </h1>
-      <p className="mt-3 text-white/90 text-base sm:text-lg md:text-xl font-medium k-enter k-d3">
-        {PRINT_SUCCESS_SCRIPT.collectLine}
-      </p>
-
-      <div className="mt-6 inline-flex items-center gap-3 px-4 py-2 rounded-full bg-brand-deep border border-teal-800/80 text-teal-100 text-xs sm:text-sm tabular-nums shadow-lg k-enter k-d4">
-        <span>{PRINT_SUCCESS_SCRIPT.countdown} <strong>{secondsRemaining}s</strong></span>
-        <span className="text-teal-200/80">{PRINT_SUCCESS_SCRIPT.tapToFinish}</span>
-      </div>
-    </div>
-  );
-};
-
 // 7. GOODBYE VIEW matching GoodbyeView.swift with automatic reset back to IDLE
 export const GoodbyeView: React.FC<ViewProps & { onComplete?: () => void }> = ({
   deviceIdiom = 'pad',
