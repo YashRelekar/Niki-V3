@@ -120,7 +120,7 @@
   .k-btn-primary:disabled { opacity: 0.5; }
   .k-btn-on-canvas { background-color: #fff; color: var(--color-brand); box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.35); }
   .k-btn-on-canvas:hover:not(:disabled) { background-color: rgb(255 255 255 / 0.95); }
-  .k-btn-on-card { background-color: var(--color-brand); color: #fff; box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.3); }
+  .k-btn-on-card { background-color: var(--color-brand); color: #fff; box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.3); border: 2px solid #94a3b8; }
   .k-btn-on-card:hover:not(:disabled) { background-color: var(--color-brand-hover); }
 }
 
