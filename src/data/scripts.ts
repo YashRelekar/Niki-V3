@@ -18,7 +18,7 @@ export const IDLE_SCRIPT = {
 /** 2. DETECT_PRESENCE — first greeting as the flyer approaches. */
 export const PRESENCE_SCRIPT = {
   headline: 'Hello, flyer!',
-  sub: 'Step closer or tap anywhere to start',
+  sub: 'Tap anywhere to start',
 } as const;
 
 /** 6. PRINT_PHOTO — Niki's technology monologue, pre-split into lines. */
